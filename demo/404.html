@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unframe</title>
+  <meta name="robots" content="noindex">
+</head>
+<body>
+  <p id="lost" hidden>There is no page here. <a href="/">Back to the start</a></p>
+  <script>
+    /* GitHub Pages has one 404 page, but the app and the shop each need
+       their own for their addresses: fetch the right one and become it. */
+    var m = /^(.*?\/)(app|shop)\//.exec(location.pathname);
+    (m ? fetch(m[1] + m[2] + "/index.html").then(function (r) { if (!r.ok) throw r; return r.text(); }) : Promise.reject())
+      .then(function (html) { document.open(); document.write(html); document.close(); })
+      .catch(function () {
+        document.querySelector("#lost a").href = "{{base}}";
+        document.getElementById("lost").hidden = false;
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <base href="{{base}}">
+    <!-- opened from disk: addresses start at this file instead -->
+    <script>if (location.protocol === "file:") document.querySelector("base").remove();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Example shop</title>
+    <meta name="description" content="A small shop: a catalogue, a cart, a checkout and a page to manage it.">
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+    <style>
+        /* {{layout-css}} */
+    </style>
+</head>
+<body>
+    <header id="header"></header>
+
+    <main class="main">
+        <div id="listing"></div>
+        <div id="product"></div>
+        <div id="checkout"></div>
+        <div id="receipt"></div>
+        <div id="signin"></div>
+        <div id="manage"></div>
+        <div id="editCategories"></div>
+        <div id="editProducts"></div>
+    </main>
+
+    <footer class="footer">
+        <form class="actions" onsubmit="subscribe(event)">
+            <label class="actions">Get our news <input class="input" style="width: auto" type="email" name="email" required autocomplete="email"></label>
+            <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="btn" type="submit">Subscribe</button>
+            <button class="btn btn--ghost" type="button" onclick="openEnquiry()">Send a message</button>
+        </form>
+    </footer>
+
+    <div id="cart"></div>
+    <div id="dialog"></div>
+    <div id="lightbox"></div>
+    <div id="toast"></div>
+
+    <!-- static, so typing never meets a re-render (comps/search.js) -->
+    <div class="search" id="search" hidden onclick="closeSearch()">
+        <div class="search__panel" role="dialog" aria-label="Search" onclick="event.stopPropagation()">
+            <input class="input" id="search-input" placeholder="Search" aria-label="Search" autocomplete="off"
+                   oninput="search.query = this.value" onkeydown="searchKey(event)">
+            <div id="search-results"></div>
+        </div>
+    </div>
+
+    <script>
+        /* {{layout-js}} */
+    </script>
+</body>
+</html>

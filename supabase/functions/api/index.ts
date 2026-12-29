@@ -11,6 +11,8 @@ const MODELS: Record<string, string[]> = {
   categories: ["name", "slug", "position"],
   products: ["category_id", "name", "slug", "description", "price", "stock", "image", "position"],
   shipping_methods: ["name", "eta", "price", "free_over", "position"],
+  projects: ["name"],
+  tasks: ["project_id", "title", "status", "notes"],
 };
 
 Deno.serve(async (req) => {

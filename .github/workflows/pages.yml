@@ -1,6 +1,6 @@
 name: Deploy to GitHub Pages
 
-# Publishes the demo: both starters, built as new.sh makes them.
+# Publishes the demo: the starters, built as new.sh makes them.
 
 on:
   push:

@@ -1,5 +1,5 @@
 /* ============================================================
-   pieces.js — this app's own: the components the shop has no place for.
+   pieces.js — this app's own: components to look at and copy from.
    ============================================================ */
 
 var PIECES_TREE = [
@@ -10,9 +10,9 @@ var PIECES_TREE = [
     { id: 5, parent_id: 3, name: "Sensors" }
 ];
 var PIECES_IMAGES = [
-    { src: "img/screws.svg", caption: "M3 screw kit" },
-    { src: "img/board.svg", caption: "Buck converter 5 V" },
-    { src: "img/driver.svg", caption: "Hex driver set" }
+    { src: "img/screws.svg", caption: "Screws" },
+    { src: "img/board.svg", caption: "Circuit board" },
+    { src: "img/driver.svg", caption: "Drivers" }
 ];
 
 viewerSource = function () {
@@ -24,13 +24,13 @@ viewerSource = function () {
 function piecesTemplate(state) {
     if (!state.visible) return "";
     return '<div class="pieces">' +
-        '<section><h1 class="page-title">Pieces</h1><p class="muted">Components the shop has no place for.</p></section>' +
+        '<section><h1 class="page-title">Pieces</h1><p class="muted">Components to look at and copy from. Delete this page in a real app.</p></section>' +
         '<section><h2 class="section-title">Chart</h2>' + lineChart({
-            label: "Orders, by value", format: moneyShort, step: true,
-            series: [{ name: "Sold", points: [
-                         { at: "2026-01-05", value: 0, note: "Shop opened" }, { at: "2026-02-11", value: 4200, note: "First bulk order" },
-                         { at: "2026-04-02", value: 9800, note: "Tools added" }, { at: "2026-05-20", value: 15400, note: "Restock" }] },
-                     { name: "Planned", dashed: true, points: [{ at: "2026-01-05", value: 0 }, { at: "2026-05-20", value: 12000 }, { at: "2026-08-01", value: 26000 }] }]
+            label: "Hours worked", format: function (v) { return v + " h"; }, step: true,
+            series: [{ name: "Worked", points: [
+                         { at: "2026-01-05", value: 0, note: "Started" }, { at: "2026-02-11", value: 12, note: "First prototype" },
+                         { at: "2026-04-02", value: 31, note: "Housing printed" }, { at: "2026-05-20", value: 48, note: "Outside" }] },
+                     { name: "Planned", dashed: true, points: [{ at: "2026-01-05", value: 0 }, { at: "2026-05-20", value: 40 }, { at: "2026-08-01", value: 80 }] }]
         }) + '</section>' +
         '<section><h2 class="section-title">Tree</h2><div class="split">' +
             tree(PIECES_TREE, { selected: 3, path: function () { return "pieces"; } }) +
@@ -43,8 +43,8 @@ function piecesTemplate(state) {
         '<section><h2 class="section-title">Pictures and files</h2><div class="stack">' +
             '<label class="btn">Pick a picture<input type="file" accept="image/*" hidden onchange="pieceUpload(this)"></label>' +
             (state.image ? '<img src="' + esc(state.image) + '" alt="Your picture, made smaller" width="200">' : '') +
-            '<div class="actions"><button class="btn" type="button" onclick="downloadJson(\'catalogue.json\', { categories: allCategories(), products: allProducts() })">Download the catalogue</button>' +
-            '<button class="btn btn--ghost" type="button" onclick="if (sure(this)) resetDemo([\'categories\', \'products\', \'shipping_methods\', \'cart_items\', \'orders\', \'order_items\'])">Reset the demo</button></div>' +
+            '<div class="actions"><button class="btn" type="button" onclick="downloadJson(\'work.json\', { projects: loadLocal(\'projects\'), tasks: loadLocal(\'tasks\') })">Download the tasks</button>' +
+            '<button class="btn btn--ghost" type="button" onclick="if (sure(this)) resetDemo([\'projects\', \'tasks\'])">Reset the demo</button></div>' +
         '</div></section>' +
     '</div>';
 }

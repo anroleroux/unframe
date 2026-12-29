@@ -4,10 +4,6 @@
 {{toast-css}}:ui/comps/toast.css
 {{dialog-css}}:ui/comps/dialog.css
 {{header-css}}:ui/comps/header.css
-{{search-css}}:ui/comps/search.css
-{{shop-css}}:ui/comps/shop.css
-{{cart-css}}:ui/comps/cart.css
-{{checkout-css}}:ui/comps/checkout.css
 {{lightbox-css}}:ui/comps/lightbox.css
 {{crud-css}}:ui/comps/crud.css
 {{tree-css}}:ui/comps/tree.css
@@ -27,15 +23,11 @@
 {{dialog-js}}:ui/comps/dialog.js
 {{enquiry-js}}:ui/comps/enquiry.js
 {{header-js}}:ui/comps/header.js
-{{search-js}}:ui/comps/search.js
 {{lightbox-js}}:ui/comps/lightbox.js
-{{cart-js}}:ui/comps/cart.js
-{{shop-js}}:ui/comps/shop.js
-{{checkout-js}}:ui/comps/checkout.js
 {{crud-js}}:ui/comps/crud.js
 {{signin-js}}:ui/comps/signin.js
 {{tree-js}}:ui/comps/tree.js
 {{chart-js}}:ui/comps/chart.js
 {{viewer-js}}:ui/comps/viewer.js
-{{manage-js}}:ui/comps/manage.js
+{{work-js}}:ui/comps/work.js
 {{pieces-js}}:ui/comps/pieces.js

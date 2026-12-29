@@ -25,15 +25,15 @@ function ok(name, pass, got) {
   const path = () => new URL(page.url()).pathname;
 
   // the shop
-  await page.goto(at + '/app/');
+  await page.goto(at + '/shop/');
   ok('five products', await page.locator('.product-card').count() === 5);
   await shot('shop');
   await page.click('.tabs >> text=Electronics');
-  ok('a category has its own address', path() === '/app/c/electronics' && await page.locator('.product-card').count() === 2, path());
+  ok('a category has its own address', path() === '/shop/c/electronics' && await page.locator('.product-card').count() === 2, path());
   await page.goBack();
   ok('Back returns to all', await page.locator('.product-card').count() === 5);
   await page.click('text=Corner bracket');
-  ok('a product has its own address and title', path() === '/app/parts/corner-bracket' && (await page.title()).startsWith('Corner bracket'));
+  ok('a product has its own address and title', path() === '/shop/parts/corner-bracket' && (await page.title()).startsWith('Corner bracket'));
   await page.reload();
   ok('a deep link loads', (await text('#product h1')) === 'Corner bracket');
   await page.click('[aria-label="One more"]'); await page.click('text=Add to cart');
@@ -57,7 +57,7 @@ function ok(name, pass, got) {
   await page.keyboard.press('/'); await page.keyboard.type('probe');
   ok('search finds', /Temperature probe/.test(await text('#search-results')));
   await page.keyboard.press('Enter');
-  ok('Enter opens the first hit', path() === '/app/parts/temperature-probe' && !(await page.isVisible('#search')));
+  ok('Enter opens the first hit', path() === '/shop/parts/temperature-probe' && !(await page.isVisible('#search')));
 
   // the enquiry dialog
   await page.click('text=Ask a question');
@@ -96,12 +96,28 @@ function ok(name, pass, got) {
   ok('a new category shows in the shop', /Kits & boxes/.test(await text('.tabs')) && !(await page.isVisible('#editCategories .row')));
 
   // the other pieces
+  await page.goto(at + '/app/');
+  await page.waitForSelector('#editTasks .row');
+  ok('the app starts with its tasks, without signing in', await page.locator('#editTasks .row').count() === 4);
+  await shot('app');
+  await page.click('text=Add task'); await page.fill('#editTasks [name=title]', 'Water <it>');
+  await page.selectOption('#editTasks [name=project_id]', '2'); await page.selectOption('#editTasks [name=status]', 'Doing');
+  await page.click('#editTasks >> text=Save');
+  ok('a task is added to its project', /Water <it>\s*Garden\s*Doing/.test(await text('#editTasks .row >> nth=4')), await text('#editTasks .row >> nth=4'));
+  await page.click('.tabs >> text=Projects'); await page.waitForSelector('#editProjects .row');
+  ok('projects count their open tasks', /Garden\s*2 open tasks/.test(await text('#editProjects')), await text('#editProjects'));
+  await page.reload(); await page.waitForSelector('#editProjects .row');
+  ok('the app has its own addresses', path() === '/app/projects');
+  await page.goto(at + '/nowhere'); ok('an unknown address says so', await page.isVisible('text=There is no page here'));
+  await page.goto(at + '/app/');
+
+  // the page of components
   await page.click('.nav >> text=Pieces');
   await page.hover('.chart__hit >> nth=1', { force: true });
-  ok('the chart says what happened', /First bulk order/.test(await text('.chart__tip')));
+  ok('the chart says what happened', /First prototype/.test(await text('.chart__tip')));
   await shot('pieces');
-  await page.click('[aria-label="Open Buck converter 5 V"]'); await page.keyboard.press('ArrowRight');
-  ok('the lightbox steps', /Hex driver set · 3 of 3/.test(await text('.lightbox')));
+  await page.click('[aria-label="Open Circuit board"]'); await page.keyboard.press('ArrowRight');
+  ok('the lightbox steps', /Drivers · 3 of 3/.test(await text('.lightbox')));
   await page.keyboard.press('Escape');
   await page.setInputFiles('input[type=file]', { name: 'a.svg.png', mimeType: 'image/png',
     buffer: Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 2000; c.height = 1000; c.getContext('2d').fillRect(0, 0, 9, 9); return c.toDataURL().split(',')[1]; }), 'base64') });
@@ -121,21 +137,23 @@ function ok(name, pass, got) {
 
   // narrow
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const p of ['', 'parts/m3-screw-kit', 'checkout', 'pieces', 'account', 'manage']) {
-    await page.goto(at + '/app/' + p);
+  for (const p of ['shop/', 'shop/parts/m3-screw-kit', 'shop/checkout', 'shop/account', 'shop/manage', 'app/', 'app/projects', 'app/pieces']) {
+    await page.goto(at + '/' + p);
+    await page.waitForSelector('.nav');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     ok('no sideways scroll on a phone: /' + p, over <= 0, over);
+    if (p === 'shop/') await shot('phone-shop');
   }
   await shot('phone');
 
   // opened from disk, without a server
-  if (process.env.APP_FILE) {
-    await page.goto('file://' + process.env.APP_FILE);
+  if (process.env.SHOP_FILE) {
+    await page.goto('file://' + process.env.SHOP_FILE);
     await page.click('.product-card >> nth=0 >> text=Add');
     await page.reload(); await page.waitForSelector('.product-card');
-    ok('the app runs from a file, and keeps its data', await page.evaluate(() => cartCount()) === 1);
+    ok('a shop runs from a file, and keeps its data', await page.evaluate(() => cartCount()) === 1);
     ok('its pictures load too', await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().then(() => true, () => false))).then((all) => all.length > 0 && all.every(Boolean))));
-    await page.goto(at + '/app/');
+    await page.goto(at + '/shop/');
   }
 
   // the site

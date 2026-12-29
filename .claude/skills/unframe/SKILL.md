@@ -21,20 +21,22 @@ workflows or search-engine settings.
 ## Start something new
 
 1. Pick the shape.
-   - **App**: state changes on screen (a shop, a tool, a dashboard). One page,
-     reactive components.
+   - **App**: state changes on screen (a tool, a dashboard). One page, reactive
+     components.
+   - **Shop**: an app with a catalogue, cart, checkout, orders and payments.
    - **Site**: mostly words (a portfolio, articles). Hand-written pages sharing
      one stylesheet and script.
-2. From the Unframe repository: `./new.sh app DIR` or `./new.sh site DIR`. The
+2. From the Unframe repository: `./new.sh app DIR`, or `shop`, or `site`. The
    result builds at once: `make dev`, then `make serve`.
-3. **Ask for the models. Never invent them.** The products and categories in the
-   app starter are only an example. Draft them in the README, and have them
-   confirmed, before building on them.
-4. Delete what the app doesn't use. A component is its `.js` and `.css`, its
-   tokens in `ui/layout.js` and `ui/layout.css`, its element in
-   `ui/layout.html`, and its lines in `make/web.map`.
+3. **Ask for the models. Never invent them.** The models in the starters are only
+   an example. Draft them in the README, and have them confirmed, before building
+   on them.
+4. Delete what the app doesn't use, back end included, and copy in from Unframe
+   what it lacks. A component is its `.js` and `.css`, its tokens in
+   `ui/layout.js` and `ui/layout.css`, its element in `ui/layout.html`, and its
+   lines in `make/web.map`.
 5. Ask what it should look like, and set that in the tokens at the top of
-   `ui/styles/app.css` (app) or `ui/site.css` (site). The starters are plain so
+   `ui/styles/app.css` (app, shop) or `ui/site.css` (site). The starters are plain so
    that no two projects look alike.
 
 ## Add a component

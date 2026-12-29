@@ -58,6 +58,10 @@ const buyer = { token: TOKEN, name: "Jo O'Neil", email: 'jo@example.com', addres
   ok('a row is saved in its env', sql("SELECT env, slug, price FROM products WHERE name = 'Hex <set>'") === '0|hex-set|42.50');
   const adminToken = await page.evaluate(() => accessToken());
   await page.evaluate(() => { location.hash = ''; signOut(); });
+  const asAdmin = (body) => post('api', { env: 0, ...body }, { Authorization: 'Bearer ' + adminToken });
+  const made = await asAdmin({ action: 'save', model: 'projects', row: { name: 'P' } });
+  const task = await asAdmin({ action: 'save', model: 'tasks', row: { title: 'T', project_id: made.body.row && made.body.row.id, status: 'Doing', notes: '' } });
+  ok("the app starter's models are saved too", task.status === 200 && task.body.row.status === 'Doing', [made, task]);
   const refresh = 'admin@example.com';
   await page.goto('about:blank'); await page.goto(site + '/#access_token=' + adminToken + '&refresh_token=' + refresh + '&expires_in=3600&type=recovery');
   await page.waitForSelector('text=Choose the password'); ok('a reset link asks for a new password', !page.url().includes('access_token'), page.url());
@@ -109,7 +113,7 @@ const buyer = { token: TOKEN, name: "Jo O'Neil", email: 'jo@example.com', addres
   let last; for (let i = 0; i < 6; i++) last = await post('enquiry', { token: TOKEN, name: 'Jo', email: 'jo@example.com', message: 'Hi' });
   ok('too many are slowed', last.status === 429);
   ok('a stranger is told no by CORS', !(await fetch(backend + '/functions/v1/visits', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' })).headers.get('access-control-allow-origin'));
-  for (const t of ['orders', 'order_items', 'enquiries', 'subscribers', 'sessions', 'page_views', 'admins', 'rate_limits', 'reactions']) {
+  for (const t of ['orders', 'order_items', 'enquiries', 'subscribers', 'sessions', 'page_views', 'admins', 'rate_limits', 'reactions', 'projects', 'tasks']) {
     const rows = await (await fetch(backend + '/rest/v1/' + t)).json();
     ok('the public key reads nothing from ' + t, Array.isArray(rows) && rows.length === 0, rows);
   }

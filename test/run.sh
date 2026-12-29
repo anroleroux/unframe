@@ -11,11 +11,11 @@ stop() { for p in $pids; do kill "$p" 2>/dev/null || true; done; [ -z "${pg:-}" 
 trap stop EXIT
 python3 make/serve.py dist / 8123 > /dev/null 2>&1 & pids=$!
 sleep 1
-APP_FILE=$PWD/dist/app/index.html node test/browser.js http://localhost:8123
+SHOP_FILE=$PWD/dist/shop/index.html node test/browser.js http://localhost:8123
 
 # the online builds: complete, and only production lets search engines in
 one=$(mktemp -d)
-for kind in app site; do for to in stg prd; do
+for kind in app shop site; do for to in stg prd; do
   make -s -C build/$kind $to SUPABASE_URL=https://x.supabase.co SUPABASE_PUBLISHABLE_KEY=k DOMAIN=example.com > "$one/log"
   d=build/$kind/ui/dist
   if grep -rq '__SUPABASE_\|DEMO_VERSION = ' $d; then echo "FAIL $kind $to: a placeholder or the demo is left in"; exit 1; fi
@@ -44,7 +44,7 @@ PGRST_DB_URI="postgres://postgres@127.0.0.1:5599/postgres" PGRST_DB_ANON_ROLE=an
   PGRST_JWT_SECRET=a-test-secret-that-is-32-bytes-long postgrest > "$tmp/rest.log" 2>&1 & pids="$pids $!"
 deno check --node-modules-dir=none --import-map test/deno.json supabase/functions/*/index.ts supabase/functions/_shared/*.ts > "$tmp/check.log" 2>&1 || { cat "$tmp/check.log"; exit 1; }
 deno run -A --node-modules-dir=none --import-map test/deno.json test/backend.ts 5597 5598 > "$tmp/fn.log" 2>&1 & pids="$pids $!"
-make -s -C build/app stg SUPABASE_URL=http://localhost:5597 SUPABASE_PUBLISHABLE_KEY=public > /dev/null
-python3 make/serve.py build/app/ui/dist / 8000 > /dev/null 2>&1 & pids="$pids $!"
+make -s -C build/shop stg SUPABASE_URL=http://localhost:5597 SUPABASE_PUBLISHABLE_KEY=public > /dev/null
+python3 make/serve.py build/shop/ui/dist / 8000 > /dev/null 2>&1 & pids="$pids $!"
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do grep -q ready "$tmp/fn.log" && break; sleep 1; done
 node test/online.js http://localhost:8000 http://localhost:5597 "$psql" || { tail -n 20 "$tmp/fn.log"; exit 1; }

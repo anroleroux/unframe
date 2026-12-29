@@ -62,25 +62,25 @@ function dropLocal(model, id) {
 }
 
 /* ---- The demo seed ----  (dev builds only; see demo.js)
-   Fill the models that are missing. When `version` differs from the one
-   last seeded, every model named here is replaced, so a changed demo
-   reaches browsers that already hold the old one. Name only models the
-   demo owns; what a visitor makes (cart_items, orders) stays theirs. */
+   Fill the models that are missing. When `version` differs from the one a
+   model was last seeded with, it is replaced, so a changed demo reaches
+   browsers that already hold the old one. Name only models the demo owns;
+   what a visitor makes (cart_items, orders) stays theirs. */
 function seedModels(version, models) {
-    var seen = null;
-    try { seen = localStorage.getItem("demo_version"); } catch (e) { /* blocked */ }
-    var stale = seen !== String(version);
+    var seen = {};
+    try { seen = JSON.parse(localStorage.getItem("demo_versions")) || {}; } catch (e) { /* blocked */ }
     Object.keys(models).forEach(function (model) {
         var missing = true;
         try { missing = localStorage.getItem(model) === null; } catch (e) { /* blocked */ }
-        if (stale || missing) saveLocal(model, models[model]);
+        if (missing || seen[model] !== version) saveLocal(model, models[model]);
+        seen[model] = version;
     });
-    try { localStorage.setItem("demo_version", String(version)); } catch (e) { /* blocked */ }
+    try { localStorage.setItem("demo_versions", JSON.stringify(seen)); } catch (e) { /* blocked */ }
 }
 
 /* A "Reset demo" button: forget the named models, then start again. */
 function resetDemo(models) {
-    models.concat("demo_version").forEach(function (key) {
+    models.forEach(function (key) {
         try { localStorage.removeItem(key); } catch (e) { /* blocked */ }
     });
     location.reload();

@@ -15,12 +15,18 @@ ask for what you want: "Use Unframe to build …". The instructions are in
 **By hand:**
 
 ```sh
-./new.sh app ../my-app      # or: ./new.sh site ../my-site
+./new.sh app ../my-app      # or shop, or site
 cd ../my-app && make dev && make serve
 ```
 
-That copies everything in, including the skill, and builds straight away. Delete
-what the app doesn't need. For an app that exists already, copy single files: the
+| Starter | |
+| --- | --- |
+| `app` | a tool: projects and tasks as example models, and a page of components |
+| `shop` | a catalogue, search, cart, checkout and orders, and a page to manage it |
+| `site` | a few pages, with an article and a contact form |
+
+That copies in the starter, the pieces it uses and the skill, and builds straight
+away. Delete what the app doesn't need, and copy in what it lacks. For an app that exists already, copy single files: the
 comment at the top of each says what it needs.
 
 **The other skills** work from here too, or can be copied into a project: ask Claude
@@ -45,7 +51,7 @@ Start local, and go online when the data has to be shared or kept.
 | Folder | |
 | --- | --- |
 | `.claude/skills/` | the instructions: `unframe`, `copy-sync`, `hoist-css` |
-| `starters/` | a small working `app` and `site` that use the pieces |
+| `starters/` | a small working `app`, `shop` and `site` that use the pieces |
 | `js/` | the core |
 | `comps/` | components, each a `.js` with its `.css` |
 | `styles/` | `app.css`: the tokens and shared styles of an app |
@@ -106,6 +112,7 @@ visits), and `site.css`, which is plain on purpose: every site gets its own look
 | `paystack-webhook`, `payfast-notify` | the gateways' notices of payment |
 | `005_reactions.sql`, `react`, `visits` | reactions, visits per week |
 | `006_admins_and_images.sql`, `api`, `image` | who may change things, and pictures |
+| `007_tasks.sql` | the app starter's example models |
 | `_shared/` | what they share: CORS, limits, sessions, email, Paystack (and splitting a sale between sellers), PayFast |
 
 Setting up a project is in
@@ -116,6 +123,6 @@ builds, domains and staging in
 ## Check it
 
 ```sh
-make serve      # both starters, on http://localhost:8000
+make serve      # the starters, on http://localhost:8000
 make test       # see test/run.sh for what it needs
 ```
