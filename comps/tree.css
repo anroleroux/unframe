@@ -1,0 +1,6 @@
+.tree { list-style: none; margin: 0; padding: 0; }
+.tree .tree { margin-left: var(--s4); padding-left: var(--s2); border-left: 1px solid var(--line); }
+.tree__node { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--radius-sm); color: var(--text); }
+.tree__node:hover { background: var(--surface-2); text-decoration: none; }
+.tree__node.is-on { background: var(--accent-soft); }
+.tree__text { display: grid; }

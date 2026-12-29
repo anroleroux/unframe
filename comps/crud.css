@@ -1,0 +1,14 @@
+.rows { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: var(--s2); }
+.row {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s4); width: 100%;
+    padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.row:hover { border-color: var(--line-strong); }
+.row__text { display: grid; min-width: 0; font-size: var(--t-sm); }
+.editable { display: flex; align-items: baseline; gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.editable__label { flex: 0 0 110px; color: var(--text-2); font-size: var(--t-sm); }
+.editable__value { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.editable--open { flex-wrap: wrap; align-items: center; }
+.editable--open .input { flex: 1 1 200px; width: auto; }
+.editable__buttons { display: flex; gap: var(--s2); }

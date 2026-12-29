@@ -1,0 +1,12 @@
+.overlay {
+    position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; overflow-y: auto;
+    padding: var(--s4); background: var(--scrim);
+}
+.dialog {
+    display: grid; gap: var(--s4); width: 100%; max-width: 480px; padding: var(--s5);
+    border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-up);
+}
+.dialog__head { display: flex; align-items: center; justify-content: space-between; }
+.dialog__head h2 { font-size: var(--t-lg); }
+.dialog__note { color: var(--text-2); font-size: var(--t-sm); }
+.dialog__foot { display: flex; justify-content: flex-end; gap: var(--s2); }

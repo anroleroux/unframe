@@ -1,0 +1,15 @@
+/* ── 3. Almanac: day. Only what differs from the general rules. ── */
+.almanac {
+  --paper: #f3ecd9;
+  --ink: #1c1610;
+  --ink-muted: #5b4e3b;
+  --ink-faint: #756850;
+  --rule: rgba(28, 22, 16, .18);
+  --tint: rgba(28, 22, 16, .035);
+  --accent: #8a3a13;
+  --glow: radial-gradient(ellipse at 10% 0%, rgba(255, 240, 200, .5), transparent 60%);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --serif-weight: 500;
+  --sans: 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+}

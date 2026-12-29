@@ -1,30 +1,25 @@
-include vendor/unframe/runtime/tpl.mk
+# This repository's own Makefile: it proves the pieces work, by making a
+# new app and a new site the way anyone would and building both. The
+# result, dist/, is what GitHub Pages shows.
 
-# Three mode flags are used to determine a build. XXX means no flags are enabled.
-#
-# mode flags:
-# - enable unit testing (T)
-# - readable web content (R)
-# - types of back-end (G|S)
+.PHONY: demo serve test clean
 
-.PHONY: uidev TRX
+demo:
+	@rm -rf build dist && mkdir -p build dist
+	@./new.sh app build/app && $(MAKE) --no-print-directory -C build/app dev BASE=$(BASE)app/
+	@./new.sh site build/site && $(MAKE) --no-print-directory -C build/site dev
+	@mv build/app/ui/dist dist/app && mv build/site/ui/dist dist/site
+	@cp demo/index.html dist/
+	@# one 404 for the whole Pages site: the app's, so its deep links work
+	@cp dist/app/404.html dist/404.html
 
-uidev TRX: ui/layout.html ui/dist/index.css ui/dist/index.js
-	@mkdir -p ui/dist
-	@sed -i '/\/\/online-start$$/,/\/\/online-end$$/d' ui/dist/index.js
-	@sed -i '/\/\/online$$/d' ui/dist/index.js
-	$(call compose,ui/layout.html,make/web.map,ui/dist/index.html)
-	@echo "Built local dev version → ui/dist/index.html"
+BASE ?= /
 
-ui/dist/index.css: ui/layout.css $(wildcard ui/comps/*/*.css)
-	@mkdir -p ui/dist
-	$(call compose,ui/layout.css,make/web.map,ui/dist/index.css)
+serve: demo
+	@python3 make/serve.py dist $(BASE)
 
-ui/dist/index.js: ui/layout.js vendor/unframe/runtime/reactivity.js $(wildcard ui/comps/*.js) $(wildcard ui/comps/*/*.js)
-	@mkdir -p ui/dist
-	$(call compose,ui/layout.js,make/web.map,ui/dist/index.js)
+test:
+	@sh test/run.sh
 
-.PHONY: clean c
-
-clean c:
-	rm -rf ui/dist
+clean:
+	rm -rf build dist

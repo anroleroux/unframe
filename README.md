@@ -1,41 +1,104 @@
-# unframe
+# Unframe
 
-A no-framework single-file web app. The reactivity core and the build's `awk`
-composer come from [`unframe-kit`](https://github.com/anroleroux/unframe-kit), vendored
-here as a git submodule so the pattern stays in one source of truth.
+How I build apps and websites: a set of instructions, and the JavaScript,
+components, styles and back-end pieces they use. No framework, no npm. Plain
+HTML, CSS and JavaScript put together by `make` and `awk` into static files.
 
-## Setup
+You copy from it. Nothing that is built with it depends on it.
 
-The build reads files from the submodule, so initialize it after cloning:
+## Use it
 
-```bash
-git clone https://github.com/anroleroux/unframe
-cd unframe
-git submodule update --init      # pulls vendor/unframe (the kit)
+**In a Claude Code session**, add this repository next to the new app's own and
+ask for what you want: "Use Unframe to build …". The instructions are in
+[`.claude/skills/unframe/SKILL.md`](.claude/skills/unframe/SKILL.md).
+
+**By hand:**
+
+```sh
+./new.sh app ../my-app      # or: ./new.sh site ../my-site
+cd ../my-app && make dev && make serve
 ```
 
-## Build
+That copies everything in, including the skill, and builds straight away. Delete
+what the app doesn't need. For an app that exists already, copy single files: the
+comment at the top of each says what it needs.
 
-```bash
-make uidev     # strip the online blocks; build the localStorage-only demo
-make clean     # remove ui/dist
-```
+## What is here
 
-Output is a single static `ui/dist/index.html`.
+| Folder | |
+| --- | --- |
+| `.claude/skills/` | the instructions: `unframe`, `copy-sync`, `hoist-css` |
+| `starters/` | a small working `app` and `site` that use the pieces |
+| `js/` | the core |
+| `comps/` | components, each a `.js` with its `.css` |
+| `styles/` | `app.css`: the tokens and shared styles of an app |
+| `site/` | scripts and styles of a static site with a day and a night theme |
+| `supabase/` | tables, and edge functions |
+| `workflows/` | deploying to GitHub Pages, from one repository or two |
+| `analytics/` | a Grafana dashboard of page visits |
+| `make/` | `tpl.mk`, which does the composing, and a local server |
 
-## Where things live
+### `js/`
 
-| Path | Source |
-|------|--------|
-| `ui/layout.*`, `ui/comps/*` | this repo — the app itself |
-| `make/web.map`, `Makefile` | this repo — build wiring |
-| `vendor/unframe/runtime/reactivity.js` | submodule — the reactivity core |
-| `vendor/unframe/runtime/tpl.mk` | submodule — the `compose` macro |
-| `.claude/skills/unframe` | symlink into the submodule's skill |
+| File | Gives | Needs |
+| --- | --- | --- |
+| `reactivity.js` | `mount`: state in, page patched to match; `esc` | |
+| `store.js` | rows in localStorage, demo data, slugs, JSON files | |
+| `format.js` | money, dates, plurals | |
+| `router.js` | an address for every view, by path or by hash | reactivity |
+| `fields.js` | form fields, edit in place, "Sure?" on delete | reactivity (edit in place: api) |
+| `images.js` | shrink a photo in the browser, and upload it | (upload: online, auth) |
+| `online.js` | calling edge functions, reading public tables, counting visits | store |
+| `auth.js` | sign in by emailed link or password, without an SDK | (online: online) |
+| `api.js` | one door to the data, the same offline and online | store (online: online, auth) |
 
-To move the shared pattern to a newer version:
+### `comps/`
 
-```bash
-cd vendor/unframe && git fetch && git checkout origin/main && cd ../..
-git add vendor/unframe && git commit -m "Bump unframe-kit"
+| Component | |
+| --- | --- |
+| `header` | the bar: links, search, cart, account |
+| `toast` | a short message, with an action |
+| `dialog` | one dialog for any form: busy, error, sent |
+| `enquiry` | contact form, and newsletter sign-up |
+| `search` | search box; `/` opens it |
+| `shop` | product list by category, and the product page |
+| `cart` | drawer, stock limits, free-shipping bar |
+| `checkout` | details, shipping, paying, the receipt |
+| `crud` | list, add, edit and delete for any model |
+| `signin` | sign in, forgot and change password |
+| `tree` | nested rows, and tabs |
+| `chart` | line and step chart with markers and a table; sparkline |
+| `lightbox` | pictures, large |
+| `viewer` | 3D model from STL files, with layers |
+| `embed` | another page of yours as an editor in a frame |
+
+### `site/`
+
+`theme.js` (day and night by the sun), `article.js` (contents, numbering,
+references, list of changes), `forms.js`, `reactions.js` (applause and weekly
+visits), `root.css`, `almanac.css`, `cosmos.css`.
+
+### `supabase/`
+
+| | |
+| --- | --- |
+| `001_shared.sql`, `track-visit` | sessions, page views, rate limits |
+| `002_catalogue.sql` | categories, products, shipping |
+| `003_enquiries.sql`, `enquiry`, `subscribe` | contact form, newsletter |
+| `004_orders.sql`, `order`, `payment` | orders, priced by the server |
+| `paystack-webhook`, `payfast-notify` | the gateways' notices of payment |
+| `005_reactions.sql`, `react`, `visits` | reactions, visits per week |
+| `006_admins_and_images.sql`, `api`, `image` | who may change things, and pictures |
+| `_shared/` | what they share: CORS, limits, sessions, email, Paystack (and splitting a sale between sellers), PayFast |
+
+Setting up a project is in
+[`references/backend.md`](.claude/skills/unframe/references/backend.md), and
+builds, domains and staging in
+[`references/deploy.md`](.claude/skills/unframe/references/deploy.md).
+
+## Check it
+
+```sh
+make serve      # both starters, on http://localhost:8000
+make test       # see test/run.sh for what it needs
 ```

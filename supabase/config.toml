@@ -1,0 +1,37 @@
+# The browser calls every function with only the publishable key, so the
+# gateway's token check is off. Each function checks its caller itself:
+# rate limits and validation, a signed-in admin (api, image), or the
+# payment gateway's signature.
+
+[functions.track-visit]
+verify_jwt = false
+
+[functions.enquiry]
+verify_jwt = false
+
+[functions.subscribe]
+verify_jwt = false
+
+[functions.react]
+verify_jwt = false
+
+[functions.visits]
+verify_jwt = false
+
+[functions.api]
+verify_jwt = false
+
+[functions.image]
+verify_jwt = false
+
+[functions.order]
+verify_jwt = false
+
+[functions.payment]
+verify_jwt = false
+
+[functions.paystack-webhook]
+verify_jwt = false
+
+[functions.payfast-notify]
+verify_jwt = false

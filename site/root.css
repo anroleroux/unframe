@@ -1,0 +1,171 @@
+/* ============================================================
+   root.css — the stylesheet of a static site with two themes: almanac
+   (day, paper) and cosmos (night, stars). Built into index.css.
+
+   Order: 1 variables, 2 general (both themes), 3 almanac, 4 cosmos,
+   5 responsive. A rule goes in a theme file only when it differs there;
+   where only a colour differs, write one rule here and let the theme's
+   variable decide it. Spacing uses --ms*, type uses --ts*.
+   ============================================================ */
+
+/* ── 1. Variables ─────────────────────────────────────────────── */
+:root {
+  --base: 1rem;
+  --ratio: 1.333;                                  /* perfect fourth */
+
+  /* type: --tsN is N/16 of the base */
+  --ts11: calc(var(--base) * .6875);
+  --ts13: calc(var(--base) * .8125);
+  --ts15: calc(var(--base) * .9375);
+  --ts16: var(--base);
+  --ts18: calc(var(--base) * 1.125);
+  --ts22: calc(var(--base) * 1.375);
+  --ts24: calc(var(--base) * 1.5);
+  --ts36: calc(var(--base) * 2.25);
+  --ts48: calc(var(--base) * 3);
+  --ts56: calc(var(--base) * 3.5);
+
+  /* spacing: each step is the ratio times the one before */
+  --ms0: var(--base);                              /* 1rem */
+  --ms1: calc(var(--ms0) * var(--ratio));          /* 1.333 */
+  --ms2: calc(var(--ms1) * var(--ratio));          /* 1.777 */
+  --ms3: calc(var(--ms2) * var(--ratio));          /* 2.369 */
+  --ms4: calc(var(--ms3) * var(--ratio));          /* 3.157 */
+  --ms5: calc(var(--ms4) * var(--ratio));          /* 4.209 */
+  --ms6: calc(var(--ms5) * var(--ratio));          /* 5.610 */
+  --ms7: calc(var(--ms6) * var(--ratio));          /* 7.478 */
+  --ms-1: calc(var(--ms0) / var(--ratio));         /* .750 */
+  --ms-2: calc(var(--ms-1) / var(--ratio));        /* .563 */
+  --ms-3: calc(var(--ms-2) / var(--ratio));        /* .422 */
+  --ms-4: calc(var(--ms-3) / var(--ratio));        /* .317 */
+  --ms-5: calc(var(--ms-4) / var(--ratio));        /* .238 */
+  --ms-6: calc(var(--ms-5) / var(--ratio));        /* .179 */
+  --ms-7: calc(var(--ms-6) / var(--ratio));        /* .134 */
+
+  --edge: var(--ms6);                              /* the page's side margin */
+}
+
+/* ── 2. General ───────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { font-size: 19px; overflow-x: hidden; scroll-behavior: smooth; }
+body { margin: 0; font-family: 'Inter', system-ui, sans-serif; }
+
+/* the two layers lie on top of each other and crossfade */
+#live-wrapper { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+#alm-layer, #cos-layer { grid-area: 1 / 1; transition: opacity .6s linear; }
+#cos-layer { opacity: 0; }
+.almanac, .cosmos { position: relative; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+.almanac::before, .cosmos::before { content: ''; position: absolute; inset: 0; background: var(--glow); pointer-events: none; }
+.almanac > *, .cosmos > * { position: relative; }
+.almanac .cosmos-only, .cosmos .almanac-only { display: none; }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: var(--serif-weight); }
+
+nav.top {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--ms2);
+  padding: var(--ms-1) calc(var(--ms6) + var(--ms1)) var(--ms-1) var(--edge); border-bottom: 1px solid var(--rule);
+  font: 400 var(--ts13) var(--mono); color: var(--ink-muted);
+}
+.brand { font: var(--serif-weight) var(--ts18) var(--serif); color: var(--ink); }
+
+/* heads: the page's header, and each section's */
+.eyebrow { margin-bottom: var(--ms1); font: 400 var(--ts13) var(--mono); color: var(--ink-faint); }
+.title { margin: 0; max-width: 22ch; line-height: 1.05; letter-spacing: -.015em; text-wrap: balance; }
+.title em { font-style: italic; color: var(--accent); }
+.blurb { max-width: 48ch; margin: var(--ms1) 0 0; font: 400 var(--ts22)/1.45 var(--serif); color: var(--ink-muted); }
+header { padding: var(--ms6) var(--edge) var(--ms5); border-bottom: 1px solid var(--rule); }
+header .title { font-size: var(--ts56); }
+section { padding: var(--ms5) var(--edge); }
+section + section { border-top: 1px solid var(--rule); }
+section .title { font-size: var(--ts48); }
+
+.meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ms-2) var(--ms4); padding: var(--ms1) var(--edge); border-bottom: 1px solid var(--rule); font: 400 var(--ts13) var(--mono); color: var(--ink-muted); }
+
+/* a list of work: the whole row is the link */
+.work { margin-top: var(--ms3); border-bottom: 1px solid var(--rule); }
+.work a { display: grid; grid-template-columns: 9rem 1fr; gap: var(--ms2); padding: var(--ms1) 0; border-top: 1px solid var(--rule); align-items: baseline; color: inherit; }
+.work a:hover { text-decoration: none; }
+.work a:hover h3 { color: var(--accent); }
+.work .when { font: 400 var(--ts13) var(--mono); color: var(--ink-faint); }
+.work h3 { margin: 0 0 var(--ms-3); font-size: var(--ts24); line-height: 1.15; }
+.work p { margin: 0; max-width: 56ch; font-size: var(--ts15); line-height: 1.55; color: var(--ink-muted); }
+
+/* articles */
+article h2 { margin: 0 0 var(--ms2); font-size: var(--ts36); line-height: 1.1; }
+article h3 { margin: var(--ms3) 0 var(--ms1); font-size: var(--ts24); line-height: 1.2; }
+article p, article ul, article ol { max-width: 66ch; margin: 0 0 var(--ms1); font-size: var(--ts16); line-height: 1.7; color: var(--ink-muted); }
+article :is(h2, h3, figure, .block)[id] { scroll-margin-top: var(--ms2); }
+article figure { margin: var(--ms3) 0; }
+article figure img, article figure svg { display: block; max-width: 100%; height: auto; }
+article figcaption { max-width: 66ch; margin-top: var(--ms-1); font-size: var(--ts15); line-height: 1.55; color: var(--ink-muted); }
+.numbering { color: var(--ink-faint); }
+.block { max-width: 66ch; margin: var(--ms3) 0; padding: var(--ms1) var(--ms2); border: 1px solid var(--rule); background: var(--tint); }
+.block h4 { margin: 0 0 var(--ms-2); font-size: var(--ts16); color: var(--accent); }
+.block p { margin: 0; font-size: var(--ts15); }
+.toc { padding: var(--ms2) var(--edge); border-bottom: 1px solid var(--rule); }
+.toc ul { display: grid; gap: var(--ms-2); margin: 0; padding: 0; list-style: none; font: 400 var(--ts13) var(--mono); }
+.toc a { color: var(--ink-muted); }
+.toc .sub { margin-left: var(--ms2); }
+
+/* "updated" opens the list of changes */
+.changes-toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.changes-toggle::after { content: " ▾"; }
+.changes-toggle[aria-expanded="true"]::after { content: " ▴"; }
+.changes { flex-basis: 100%; order: 1; margin: 0; padding: 0; list-style: none; }
+.changes li { display: flex; gap: var(--ms1); padding: var(--ms-2) 0; border-top: 1px solid var(--rule); font-family: var(--sans); }
+.changes time { font-family: var(--mono); }
+
+/* buttons, forms, reactions */
+.button { display: inline-flex; gap: var(--ms-2); padding: var(--ms-2) var(--ms1); border: 1px solid var(--rule); border-radius: var(--ms-5); background: none; color: var(--ink); font: 500 var(--ts15) var(--sans); cursor: pointer; }
+.button:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.button.primary { border-color: var(--accent); background: var(--accent); color: var(--paper); }
+.button:disabled { opacity: .5; cursor: default; }
+.buttons { display: flex; flex-wrap: wrap; gap: var(--ms-1); margin-top: var(--ms2); }
+form { display: grid; gap: var(--ms1); max-width: 34rem; }
+form label { display: grid; gap: var(--ms-4); font-size: var(--ts15); }
+form :is(input, textarea) { width: 100%; padding: var(--ms-2) var(--ms-1); border: 1px solid var(--ink-faint); border-radius: var(--ms-5); background: var(--tint); color: var(--ink); font: inherit; }
+form .button { justify-self: start; }
+.trap { position: absolute; left: -9999px; }
+.form-status { margin: 0; font-size: var(--ts15); color: var(--ink-muted); }
+.count { font: 400 var(--ts13) var(--mono); color: var(--ink-muted); }
+.spark { vertical-align: middle; color: var(--accent); }
+
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ms1); padding: var(--ms3) var(--edge) var(--ms4); border-top: 1px solid var(--rule); font: 400 var(--ts13) var(--mono); color: var(--ink-muted); }
+footer .links { display: flex; gap: var(--ms1); }
+
+/* the sun panel, its toggle, and back-to-top; js puts .night on <body> */
+.sun-panel-toggle, #scroll-top, #sun-panel { position: fixed; z-index: 20; right: var(--ms1); border: 1px solid rgba(28, 22, 16, .25); background: #f8f3e6; color: #1c1610; font: 400 var(--ts13) ui-monospace, monospace; }
+.night :is(.sun-panel-toggle, #scroll-top, #sun-panel) { border-color: rgba(236, 226, 200, .3); background: #12141c; color: #ece2c8; }
+.sun-panel-toggle, #scroll-top { width: var(--ms3); height: var(--ms3); border-radius: 50%; cursor: pointer; }
+.sun-panel-toggle { top: var(--ms-3); }
+#scroll-top { bottom: var(--ms1); }
+#sun-panel { top: calc(var(--ms3) + var(--ms0)); width: 15rem; padding: var(--ms0); border-radius: var(--ms-2); }
+#sun-panel svg { display: block; width: 100%; }
+#sun-panel dl { display: grid; grid-template-columns: auto 1fr; gap: var(--ms-4) var(--ms0); margin: var(--ms-2) 0; }
+#sun-panel dd { margin: 0; text-align: right; }
+#sun-panel input { width: 100%; accent-color: currentColor; }
+#sun-panel .modes { display: flex; gap: var(--ms-3); margin-top: var(--ms-2); }
+#sun-panel button { flex: 1; padding: var(--ms-5); border: 1px solid currentColor; border-radius: var(--ms-5); background: none; color: inherit; font: inherit; cursor: pointer; opacity: .65; }
+#sun-panel button[aria-pressed="true"] { opacity: 1; font-weight: 600; box-shadow: inset 0 0 0 1px currentColor; }
+
+/* {{almanac-css}} */
+/* {{cosmos-css}} */
+
+/* ── 5. Responsive ────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  html { font-size: 17px; }
+  :root { --edge: var(--ms1); }
+  header { padding-top: var(--ms4); padding-bottom: var(--ms3); }
+  header .title, section .title { font-size: var(--ts36); }
+  section { padding-top: var(--ms4); padding-bottom: var(--ms4); }
+  .work a { grid-template-columns: 1fr; gap: var(--ms-3); }
+  nav.top { padding-right: calc(var(--ms3) + var(--ms2)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #alm-layer, #cos-layer { transition: none; }
+}

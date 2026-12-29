@@ -1,0 +1,133 @@
+---
+name: unframe
+description: Build or extend a small web app or static site the Unframe way - plain HTML, CSS and JavaScript with no framework and no npm, composed by make and awk, with one source that builds both offline (localStorage) and online (Supabase). Use when starting a new app, shop or site, adding a component, page, model or edge function, taking payments, adding sign-in, or deploying to GitHub Pages in a repository built this way.
+---
+
+# Unframe
+
+Copy what you need out of the Unframe repository, then own it. An app never
+depends on Unframe: no submodule, no package, no link back. A piece copied into
+an app may be changed there freely.
+
+If the Unframe repository is in this session, its `README.md` lists every piece
+and what each one needs. In an app that was already made from it, the pieces are
+in `ui/js/`, `ui/comps/`, `ui/styles/` and `supabase/`; look there before writing
+something new, and look in Unframe (`anroleroux/unframe`) for what the app lacks.
+
+Read `references/backend.md` before touching the database, edge functions,
+payments or sign-in, and `references/deploy.md` before touching builds, domains,
+workflows or search-engine settings.
+
+## Start something new
+
+1. Pick the shape.
+   - **App**: state changes on screen (a shop, a tool, a dashboard). One page,
+     reactive components.
+   - **Site**: mostly words (a portfolio, articles). Hand-written pages sharing
+     one stylesheet and script.
+2. From the Unframe repository: `./new.sh app DIR` or `./new.sh site DIR`. The
+   result builds at once: `make dev`, then `make serve`.
+3. **Ask for the models. Never invent them.** The products and categories in the
+   app starter are only an example. Draft them in the README, and have them
+   confirmed, before building on them.
+4. Delete what the app doesn't use. A component is its `.js` and `.css`, its
+   tokens in `ui/layout.js` and `ui/layout.css`, its element in
+   `ui/layout.html`, and its lines in `make/web.map`.
+5. Set the look by changing the tokens at the top of `ui/styles/app.css`.
+
+## Add a component
+
+One file in `ui/comps/`, in three parts:
+
+```js
+/* What it is, its markup, and what it needs. */
+
+function basketTemplate(state) {                 // 1. a pure function of state → HTML
+    if (!state.visible) return "";
+    return '<h2>' + esc(state.title) + '</h2>' +
+           '<button type="button" onclick="basket.open = true">Open</button>';
+}
+
+var basket = mount(document.getElementById("basket"),   // 2. a global, named after the file
+    { visible: false, open: false, title: "", _draft: {} }, basketTemplate);
+
+function openBasket() { basket.open = true; }     // 3. handlers: change state, nothing else
+```
+
+Then register it: a line in `make/web.map`, its token in `ui/layout.js` after
+what it needs, and an element with its id in `ui/layout.html`. The build stops if
+a token has no line in the map.
+
+- Assigning any property re-renders that mount, once however many change. The
+  page is patched to match, so focus, scroll and unchanged elements stay.
+- **Escape all data with `esc()`**, attributes included. Pass ids to handlers,
+  not names or other text: `onclick="removeRow(3)"`.
+- Typing must not re-render. Read a `<form>` once with `formValues` on submit, or
+  keep the text in `_draft`, which is not watched.
+- `data-key="…"` makes an element enter afresh when the key changes, and keeps
+  the right rows when a list changes. `data-keep` protects children that aren't
+  the template's: a canvas, an iframe, a map.
+- A mount that shows another's data doesn't hear it change: `rerender(header)`.
+- Show things by state (`visible`), set by the router, not by toggling classes.
+- Views get an address: `route("parts/:slug", product, showProduct)`. Links are
+  real links: `<a ${linkAttrs(path)}>`.
+
+## Models and data
+
+- Each model is one localStorage key holding an array of rows with a numeric
+  `id`. Relations are ids (`category_id`), joined in code.
+- **When a model changes, change four things together**: the README's Models
+  section, `ui/demo.js` (raise `DEMO_VERSION`), the SQL (a new numbered file once
+  the old one has run anywhere), and the column list in the `api` function.
+- Read with `loadLocal`, `byId`, `findBy`. Change through
+  `api("save", { model, row })` and `api("remove", { model, id })`, which work the
+  same offline and online. A new action goes in `localActions` *and* in
+  `supabase/functions/api`, with the same name and shapes.
+
+## One source, offline and online
+
+The offline build must always work without a back end. Code that talks to one
+goes between markers, which `make dev` deletes:
+
+```js
+function send(values) {
+    //online-start
+    return callFunction("enquiry", values);
+    //online-end
+    return Promise.resolve();          // offline: what's left must still make sense
+}
+startSomething();   //online
+```
+
+The markers are matched by text, so don't write them in prose inside the code.
+Prefer hiding the difference in one function, as `api()` does, over scattering
+markers through components.
+
+## Static sites
+
+- Two themes, almanac (day) and cosmos (night), crossfade with the sun. Write the
+  page inside `#alm-layer`; an empty `#cos-layer` is filled with a copy. Words
+  for one theme only: class `almanac-only` or `cosmos-only`.
+- Each layer is built from `nav`, `header`, `section`, `.meta`, `.toc`, `article`
+  and `footer`; a header or section holds `.head` (`.eyebrow`, `.title`,
+  `.blurb`) and `.work`.
+- A rule goes in `root.css` unless it differs by theme. If only a colour differs,
+  write it once with a variable. Theme rules are `.cosmos .title {}`, never
+  `.cos-title {}`.
+- Spacing uses `--ms*` and type uses `--ts*`. If no step fits, or a style seems to
+  be missing, **ask** before adding one.
+- A new page: copy one, change its title, description and canonical link. It is
+  built and listed in the sitemap by being in `ui/articles/`.
+
+## House rules
+
+- No framework, bundler or npm package in what ships. `make`, `awk` and `sed`
+  only. A large library that is truly needed (three.js) is pinned and loaded when
+  first used.
+- Edit `ui/`, never `ui/dist/`, which is generated and not committed.
+- The Makefile holds only the targets the app needs, and they are always called
+  `dev`, `stg` and `prd`.
+- Each file starts with a comment: what it is, what it needs, what it gives.
+- When a piece turns out better in an app than it is in Unframe, offer to bring
+  it back: make it general, take out names, domains and keys, and run
+  `make test` there.

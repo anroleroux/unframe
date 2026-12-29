@@ -1,0 +1,21 @@
+/* Each token below is replaced by the file make/web.map gives it.
+   Restyle by changing the tokens at the top of styles/app.css. */
+
+/* {{app-css}} */
+/* {{toast-css}} */
+/* {{dialog-css}} */
+/* {{header-css}} */
+/* {{search-css}} */
+/* {{shop-css}} */
+/* {{cart-css}} */
+/* {{checkout-css}} */
+/* {{lightbox-css}} */
+/* {{crud-css}} */
+/* {{tree-css}} */
+/* {{chart-css}} */
+/* {{viewer-css}} */
+
+/* This app's own */
+.pieces { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+.pieces .split { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s5); align-items: start; }
+@media (max-width: 640px) { .pieces .split { grid-template-columns: 1fr; } }

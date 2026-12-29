@@ -1,0 +1,11 @@
+{{head}}:ui/head.html
+{{top}}:ui/top.html
+{{nav}}:ui/nav.html
+{{footer}}:ui/footer.html
+{{almanac-css}}:ui/almanac.css
+{{cosmos-css}}:ui/cosmos.css
+{{online-js}}:ui/js/online.js
+{{theme-js}}:ui/js/theme.js
+{{article-js}}:ui/js/article.js
+{{forms-js}}:ui/js/forms.js
+{{reactions-js}}:ui/js/reactions.js

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Your Site</title>
+  <meta name="description" content="One sentence on what this site is about.">
+  <link rel="canonical" href="https://example.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Your Site">
+  <!-- {{head}} -->
+  <script type="application/ld+json">
+    { "@context": "https://schema.org", "@type": "WebSite", "name": "Your Site", "url": "https://example.com/" }
+  </script>
+</head>
+<body>
+  <!-- {{top}} -->
+  <div id="live-wrapper">
+    <div id="alm-layer" class="almanac">
+      <!-- {{nav}} -->
+      <header>
+        <div class="head">
+          <div class="eyebrow"><span data-now="date"></span><span class="cosmos-only">, <span data-now="time"></span></span></div>
+          <h1 class="title">Things I make, <em>and how</em></h1>
+          <p class="blurb">Paper by day, stars by night. Press the sun, top right, to move the hour.</p>
+        </div>
+      </header>
+      <section>
+        <div class="head">
+          <h2 class="title">Writing</h2>
+        </div>
+        <div class="work">
+          <a href="example.html">
+            <span class="when">2026</span>
+            <span><h3>An example article</h3><p>Contents, numbered figures, references between them, and a list of changes.</p></span>
+          </a>
+        </div>
+      </section>
+      <!-- {{footer}} -->
+    </div>
+    <div id="cos-layer" class="cosmos"></div>
+  </div>
+  <script src="index.js"></script>
+</body>
+</html>
