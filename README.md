@@ -23,6 +23,12 @@ That copies everything in, including the skill, and builds straight away. Delete
 what the app doesn't need. For an app that exists already, copy single files: the
 comment at the top of each says what it needs.
 
+**The other skills** work from here too, or can be copied into a project: ask Claude
+to, or copy the folder from `.claude/skills/`.
+
+- `copy-sync`: keep a page's words the same as a Google Doc. You say which Doc.
+- `hoist-css`: move a style from one page into the shared stylesheet.
+
 ## Local or online
 
 The same source builds both ways:

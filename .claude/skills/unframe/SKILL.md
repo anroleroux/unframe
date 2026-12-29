@@ -127,6 +127,8 @@ markers through components.
   page's `<style>`.
 - Spacing uses `--s*` and type uses `--t-*`. If no step fits, or a style seems to
   be missing, **ask** before adding one.
+- If the words are written in a Google Doc, use the `copy-sync` skill. `new.sh`
+  leaves it out: copy it from Unframe when the user wants it.
 - What pages share (head, nav, footer) is a partial named in `make/web.map`.
 - A new page: copy one, change its title, description and canonical link. It is
   built and listed in the sitemap by being in `ui/articles/`.
