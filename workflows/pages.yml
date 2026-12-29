@@ -1,0 +1,58 @@
+name: Deploy to GitHub Pages
+
+# One repository. Every pushed branch is built and deployed, so pushing is
+# how you look at it; the last push, from any branch, is what is live.
+#
+# It publishes the offline `make dev` build. Once there is a back end:
+#   run: make stg BASE=… (or prd)
+#   env:
+#     SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+#     SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+# For staging and production in two repositories, use Unframe's
+# workflows/pages-two-repos.yml instead.
+#
+# First: Settings → Pages → Source: GitHub Actions, and Settings →
+# Environments → github-pages → allow all branches.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: github-pages-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+        id: pages
+      # base_path is /repo-name for a project site and empty on a domain
+      - run: make dev BASE=${{ steps.pages.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ui/dist
+          name: github-pages-${{ github.run_attempt }}
+
+  # A job of its own: in one job, the deploy can ask for the artifact
+  # before Actions has registered it.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}

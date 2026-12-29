@@ -1,0 +1,18 @@
+.bar { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); }
+#header { display: contents; }
+.bar__inner { display: flex; align-items: center; gap: var(--s4); max-width: var(--max); margin: 0 auto; padding: var(--s3) var(--s5); }
+.brand { color: var(--text); font-size: var(--t-lg); font-weight: 600; letter-spacing: -.02em; }
+.brand:hover { text-decoration: none; }
+.nav { display: flex; gap: var(--s1); margin-right: auto; }
+.nav__link { padding: var(--s1) var(--s3); border-radius: var(--radius-sm); color: var(--text-2); font-size: var(--t-sm); font-weight: 500; white-space: nowrap; }
+.nav__link:hover, .nav__link.is-here { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.bar__right { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.bar__right .nav__link { overflow: hidden; text-overflow: ellipsis; }
+.bar__right .icon-btn { position: relative; }
+.bar__count { position: absolute; top: -4px; right: -6px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 600 11px/18px var(--font-ui); text-align: center; }
+@media (max-width: 640px) {
+    .bar__inner { flex-wrap: wrap; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); }
+    .bar__right { margin-left: auto; max-width: 60%; }
+    .nav { order: 1; flex-basis: 100%; overflow-x: auto; }
+    .nav__link { padding: var(--s1) var(--s2); }
+}

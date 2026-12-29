@@ -1,0 +1,7 @@
+.search { position: fixed; inset: 0; z-index: 40; padding: 10vh var(--s4) var(--s4); background: var(--scrim); }
+.search__panel { max-width: 560px; max-height: 80vh; margin: 0 auto; padding: var(--s3); overflow-y: auto; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-up); }
+.search__none { padding: var(--s4); color: var(--text-2); }
+.result { display: flex; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: var(--radius-sm); color: var(--text); font-size: var(--t-sm); }
+.result:hover, .result:focus-visible { background: var(--surface-2); text-decoration: none; }
+.result img { width: 40px; height: 40px; border-radius: var(--radius-sm); object-fit: cover; }
+.result__text { display: grid; flex: 1; min-width: 0; }

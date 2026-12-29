@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>An example article — Your Site</title>
+  <meta name="description" content="Shows the parts an article can have.">
+  <link rel="canonical" href="https://example.com/example.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="An example article">
+  <!-- {{head}} -->
+</head>
+<body>
+  <!-- {{nav}} -->
+  <button id="scroll-top" class="button" type="button" aria-label="Back to the top" hidden>↑</button>
+  <main>
+    <h1>An example article</h1>
+    <p class="intro">The parts an article can have, each used once.</p>
+    <div class="meta">
+      <span>published 2026-01-10</span>
+      <span>updated <button class="changes-toggle" type="button" aria-expanded="false" aria-controls="change-list">2026-02-02</button></span>
+      <span class="visits" hidden>visits <span class="spark-here"></span> <span class="count"></span></span>
+      <ol class="changes" id="change-list" hidden>
+        <li><time>2026-02-02</time> Added the second figure.</li>
+      </ol>
+    </div>
+    <div class="toc"><ul></ul></div>
+    <article>
+      <section>
+        <h2 class="num ref" data-ref="numbers">Numbering</h2>
+        <p>Headings and figures number themselves, so <span class="figure-number" data-fid="loop">figure</span> keeps its number when another is added before it. The rules are in <span class="figure-number" data-fid="rules">section</span>.</p>
+        <figure class="ref num figure" data-ref="loop">
+          <svg viewBox="0 0 400 90" width="400" fill="none" stroke="currentColor" role="img" aria-label="Write, build, publish"><path d="M95 45h50m-8-6 8 6-8 6M240 45h50m-8-6 8 6-8 6"/><g fill="currentColor" stroke="none" font-size="15" text-anchor="middle"><text x="50" y="50">write</text><text x="192" y="50">build</text><text x="345" y="50">publish</text></g></svg>
+          <figcaption>One source, one build, one static site.</figcaption>
+        </figure>
+        <h3 class="num ref" data-ref="rules">The rules</h3>
+        <p>Add <code>num</code> to number something and <code>ref</code> with a <code>data-ref</code> to point at it.</p>
+        <div class="block insight ref num" data-ref="once">
+          <h4>A note</h4>
+          <p>A block sets something apart from the text around it.</p>
+        </div>
+      </section>
+      <section>
+        <h2 class="num">Response</h2>
+        <p>Say what you thought of it.</p>
+        <div class="buttons">
+          <button class="button" type="button" data-react="1">Valuable <span class="count"></span></button>
+          <button class="button" type="button" data-react="2">Enjoyable <span class="count"></span></button>
+          <button class="button" type="button" data-react="3">Not for me <span class="count"></span></button>
+        </div>
+      </section>
+    </article>
+  </main>
+  <!-- {{footer}} -->
+  <script src="index.js"></script>
+</body>
+</html>

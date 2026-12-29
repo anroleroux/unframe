@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Contact — Your Site</title>
+  <meta name="description" content="Send a message.">
+  <link rel="canonical" href="https://example.com/contact.html">
+  <!-- {{head}} -->
+</head>
+<body>
+  <!-- {{nav}} -->
+  <main>
+    <h1>Contact</h1>
+    <p class="intro">I read every message and answer by email.</p>
+    <form data-send="enquiry" data-done="Sent. I will reply to you by email.">
+      <label>Name <input name="name" required maxlength="200" autocomplete="name"></label>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Message <textarea name="message" required rows="6" maxlength="5000"></textarea></label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="button primary" type="submit">Send</button>
+      <p class="form-status" role="status"></p>
+    </form>
+  </main>
+  <!-- {{footer}} -->
+  <script src="index.js"></script>
+</body>
+</html>

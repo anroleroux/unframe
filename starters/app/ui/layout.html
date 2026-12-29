@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <base href="{{base}}">
+    <!-- opened from disk: addresses start at this file instead -->
+    <script>if (location.protocol === "file:") document.querySelector("base").remove();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Example app</title>
+    <meta name="description" content="A small app: projects, their tasks, and a page of components.">
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+    <!-- three.js for comps/viewer.js, pinned; only fetched once a visitor
+         chooses "Enable 3D". Leave out with the viewer. -->
+    <script type="importmap">
+        {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+    </script>
+
+    <style>
+        /* {{layout-css}} */
+    </style>
+</head>
+<body>
+    <header id="header"></header>
+
+    <main class="main">
+        <div id="work"></div>
+        <div id="editTasks"></div>
+        <div id="editProjects"></div>
+        <div id="signin"></div>
+        <div id="pieces"></div>
+    </main>
+
+    <footer class="footer">
+        <button class="btn btn--ghost" type="button" onclick="openEnquiry()">Send a message</button>
+    </footer>
+
+    <div id="dialog"></div>
+    <div id="lightbox"></div>
+    <div id="toast"></div>
+
+    <script>
+        /* {{layout-js}} */
+    </script>
+</body>
+</html>

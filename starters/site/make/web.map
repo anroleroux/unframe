@@ -1,0 +1,7 @@
+{{head}}:ui/head.html
+{{nav}}:ui/nav.html
+{{footer}}:ui/footer.html
+{{online-js}}:ui/js/online.js
+{{article-js}}:ui/js/article.js
+{{forms-js}}:ui/js/forms.js
+{{reactions-js}}:ui/js/reactions.js
