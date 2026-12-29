@@ -128,28 +128,35 @@ function ok(name, pass, got) {
   }
   await shot('phone');
 
+  // opened from disk, without a server
+  if (process.env.APP_FILE) {
+    await page.goto('file://' + process.env.APP_FILE);
+    await page.click('.product-card >> nth=0 >> text=Add');
+    await page.reload(); await page.waitForSelector('.product-card');
+    ok('the app runs from a file, and keeps its data', await page.evaluate(() => cartCount()) === 1);
+    ok('its pictures load too', await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().then(() => true, () => false))).then((all) => all.length > 0 && all.every(Boolean))));
+    await page.goto(at + '/app/');
+  }
+
   // the site
   await page.setViewportSize({ width: 1200, height: 850 });
   await page.goto(at + '/site/');
-  await page.click('.sun-panel-toggle'); await page.click('[data-mode=night]');
-  ok('night shows the cosmos layer', await page.evaluate(() => getComputedStyle(document.getElementById('cos-layer')).opacity === '1' && document.getElementById('alm-layer').inert));
-  await shot('site-night');
-  await page.click('#cos-layer .work a');
+  await shot('site');
+  await page.click('.list a');
   await page.waitForURL('**/example.html');
-  ok('the theme is kept from page to page', await page.waitForSelector('body.night').then(() => true, () => false));
-  ok('contents are numbered', /1\. Numbering\s+1\.1 The rules\s+2\. Response/.test(await text('#cos-layer .toc')), await text('#cos-layer .toc'));
-  ok('references resolve', /so figure 1 keeps.*in section 1\.1\./.test(await text('#cos-layer article p >> nth=0')), await text('#cos-layer article p >> nth=0'));
+  ok('contents are numbered', /1\. Numbering\s+1\.1 The rules\s+2\. Response/.test(await text('.toc')), await text('.toc'));
+  ok('references resolve', /so figure 1 keeps.*in section 1\.1\./.test(await text('article p >> nth=0')), await text('article p >> nth=0'));
   ok('ids are unique', await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((e) => e.id); return new Set(ids).size === ids.length; }));
-  await page.click('#cos-layer .changes-toggle');
-  ok('the changes open', /second figure/.test(await text('#cos-layer .changes')));
-  await page.click('#cos-layer [data-react="1"]'); await page.reload();
-  ok('a reaction is counted', /1/.test(await text('#cos-layer [data-react="1"] .count')));
-  await page.click('.sun-panel-toggle'); await page.click('[data-mode=day]');
-  await shot('site-day');
+  await page.click('.changes-toggle');
+  ok('the changes open', /second figure/.test(await text('.changes')));
+  await page.click('[data-react="1"]'); await page.reload();
+  ok('a reaction is counted', /1/.test(await text('[data-react="1"] .count')));
+  await shot('site-article');
+  await page.emulateMedia({ colorScheme: 'dark' }); await shot('site-dark'); await page.emulateMedia({ colorScheme: 'light' });
   await page.goto(at + '/site/contact.html');
-  await page.fill('#alm-layer [name=name]', 'Ada'); await page.fill('#alm-layer [name=email]', 'a@example.com'); await page.fill('#alm-layer [name=message]', 'Hi');
-  await page.click('#alm-layer form button');
-  ok('the contact form answers', /Sent/.test(await text('#alm-layer .form-status')));
+  await page.fill('[name=name]', 'Ada'); await page.fill('[name=email]', 'a@example.com'); await page.fill('[name=message]', 'Hi');
+  await page.click('form button');
+  ok('the contact form answers', /Sent/.test(await text('.form-status')));
   await page.setViewportSize({ width: 390, height: 844 });
   for (const p of ['', 'example.html', 'contact.html']) {
     await page.goto(at + '/site/' + p);

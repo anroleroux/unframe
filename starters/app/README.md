@@ -3,7 +3,7 @@
 What it is, in a sentence or two.
 
 ```sh
-make dev       # offline build in ui/dist, with demo data
+make dev       # local build in ui/dist, with demo data (DEMO=no: without)
 make serve     # http://localhost:8000
 make stg       # online, staging      (needs SUPABASE_URL and
 make prd       # online, production    SUPABASE_PUBLISHABLE_KEY)

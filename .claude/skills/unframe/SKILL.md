@@ -33,7 +33,9 @@ workflows or search-engine settings.
 4. Delete what the app doesn't use. A component is its `.js` and `.css`, its
    tokens in `ui/layout.js` and `ui/layout.css`, its element in
    `ui/layout.html`, and its lines in `make/web.map`.
-5. Set the look by changing the tokens at the top of `ui/styles/app.css`.
+5. Ask what it should look like, and set that in the tokens at the top of
+   `ui/styles/app.css` (app) or `ui/site.css` (site). The starters are plain so
+   that no two projects look alike.
 
 ## Add a component
 
@@ -84,9 +86,22 @@ a token has no line in the map.
   same offline and online. A new action goes in `localActions` *and* in
   `supabase/functions/api`, with the same name and shapes.
 
-## One source, offline and online
+## Two ways to run: local, and online
 
-The offline build must always work without a back end. Code that talks to one
+One source gives both. **Ask which the app needs**; start local when unsure.
+
+- **Local**: runs in the browser alone, with no server and no account. Data stays
+  in that browser's localStorage, so it isn't shared between people or devices.
+  `make dev`, then open `ui/dist/index.html` or run `make serve`. For an app that
+  is really used this way, build with `make dev DEMO=no`: the demo data replaces
+  what is stored whenever `DEMO_VERSION` is raised.
+- **Online**: the data is in Supabase, the standard back end here.
+  `make stg` and `make prd`; see `references/backend.md`.
+
+Going online later changes no component, only what is between the markers below.
+Rows already in someone's browser don't move by themselves.
+
+The local build must always work without a back end. Code that talks to one
 goes between markers, which `make dev` deletes:
 
 ```js
@@ -105,17 +120,14 @@ markers through components.
 
 ## Static sites
 
-- Two themes, almanac (day) and cosmos (night), crossfade with the sun. Write the
-  page inside `#alm-layer`; an empty `#cos-layer` is filled with a copy. Words
-  for one theme only: class `almanac-only` or `cosmos-only`.
-- Each layer is built from `nav`, `header`, `section`, `.meta`, `.toc`, `article`
-  and `footer`; a header or section holds `.head` (`.eyebrow`, `.title`,
-  `.blurb`) and `.work`.
-- A rule goes in `root.css` unless it differs by theme. If only a colour differs,
-  write it once with a variable. Theme rules are `.cosmos .title {}`, never
-  `.cos-title {}`.
-- Spacing uses `--ms*` and type uses `--ts*`. If no step fits, or a style seems to
+- The starter's look is plain on purpose. **Ask what the site should look like**
+  and change the tokens at the top of `ui/site.css`. Don't carry one site's look
+  over to another.
+- One stylesheet for every page. A rule used on a single page may stay in that
+  page's `<style>`.
+- Spacing uses `--s*` and type uses `--t-*`. If no step fits, or a style seems to
   be missing, **ask** before adding one.
+- What pages share (head, nav, footer) is a partial named in `make/web.map`.
 - A new page: copy one, change its title, description and canonical link. It is
   built and listed in the sitemap by being in `ui/articles/`.
 

@@ -11,7 +11,7 @@ stop() { for p in $pids; do kill "$p" 2>/dev/null || true; done; [ -z "${pg:-}" 
 trap stop EXIT
 python3 make/serve.py dist / 8123 > /dev/null 2>&1 & pids=$!
 sleep 1
-node test/browser.js http://localhost:8123
+APP_FILE=$PWD/dist/app/index.html node test/browser.js http://localhost:8123
 
 # the online builds: complete, and only production lets search engines in
 one=$(mktemp -d)
@@ -25,6 +25,7 @@ for kind in app site; do for to in stg prd; do
 done; done
 [ "$(grep -c '<loc>' build/site/ui/dist/sitemap.xml)" = 3 ] || { echo "FAIL sitemap"; exit 1; }
 if make -s -C build/app stg > /dev/null 2>&1; then echo "FAIL a build without its config should stop"; exit 1; fi
+make -s -C build/app dev DEMO=no > /dev/null && ! grep -q "DEMO_VERSION = " build/app/ui/dist/index.html || { echo "FAIL app without the demo"; exit 1; }
 make -s -C build/site prd ONLINE=no > /dev/null && ! grep -q 'var SUPABASE_URL' build/site/ui/dist/index.js || { echo "FAIL site without a back end"; exit 1; }
 rm -rf "$one"
 

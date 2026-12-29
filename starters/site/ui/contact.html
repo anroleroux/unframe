@@ -7,30 +7,20 @@
   <!-- {{head}} -->
 </head>
 <body>
-  <!-- {{top}} -->
-  <div id="live-wrapper">
-    <div id="alm-layer" class="almanac">
-      <!-- {{nav}} -->
-      <header>
-        <div class="head">
-          <h1 class="title">Contact</h1>
-          <p class="blurb">I read every message and answer by email.</p>
-        </div>
-      </header>
-      <section>
-        <form data-send="enquiry" data-done="Sent. I will reply to you by email.">
-          <label>Name <input name="name" required maxlength="200" autocomplete="name"></label>
-          <label>Email <input name="email" type="email" required autocomplete="email"></label>
-          <label>Message <textarea name="message" required rows="6" maxlength="5000"></textarea></label>
-          <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <button class="button primary" type="submit">Send</button>
-          <p class="form-status" role="status"></p>
-        </form>
-      </section>
-      <!-- {{footer}} -->
-    </div>
-    <div id="cos-layer" class="cosmos"></div>
-  </div>
+  <!-- {{nav}} -->
+  <main>
+    <h1>Contact</h1>
+    <p class="intro">I read every message and answer by email.</p>
+    <form data-send="enquiry" data-done="Sent. I will reply to you by email.">
+      <label>Name <input name="name" required maxlength="200" autocomplete="name"></label>
+      <label>Email <input name="email" type="email" required autocomplete="email"></label>
+      <label>Message <textarea name="message" required rows="6" maxlength="5000"></textarea></label>
+      <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="button primary" type="submit">Send</button>
+      <p class="form-status" role="status"></p>
+    </form>
+  </main>
+  <!-- {{footer}} -->
   <script src="index.js"></script>
 </body>
 </html>

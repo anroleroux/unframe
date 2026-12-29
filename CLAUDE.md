@@ -10,7 +10,8 @@ not here. Read the skill, start with `./new.sh`, or copy single files.
 
 - Each piece stands alone: one file, or a `.js` with its `.css`. Its header says
   what it is, its markup, what it needs and what it gives. Keep that true.
-- Keep pieces general: no app's name, domain, project id, key, email address or
+- Keep pieces general, and their look plain: no design brought over from an app
+  or site, and no app's name, domain, project id, key, email address or
   Doc id.
 - Add or change a piece, and in the same change update the README's list, the
   starter that shows it (`ui/layout.*`, `make/web.map`), and the test.

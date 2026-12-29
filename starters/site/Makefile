@@ -51,7 +51,7 @@ prd:
 # an old cached file.
 define pages
 	@rm -rf $(DIST) && mkdir -p $(DIST)
-	$(call compose,ui/root.css,$(MAP),$(DIST)/index.css)
+	$(call compose,ui/site.css,$(MAP),$(DIST)/index.css)
 	$(call compose,ui/index.js,$(MAP),$(DIST)/index.js)
 	$(foreach page,$(PAGES),$(call compose,$(page),$(MAP),$(DIST)/$(notdir $(page)))
 	)

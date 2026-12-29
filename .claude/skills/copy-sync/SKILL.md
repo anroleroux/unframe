@@ -19,8 +19,7 @@ know:
   | `home` | `ui/home.html` |
   | an article | `ui/articles/<title>.html` |
 
-A `File:` line in a Doc wins over the table. Where a page writes out both theme
-layers, both must match; where the night layer is a copy, there is only one.
+A `File:` line in a Doc wins over the table.
 
 ## What is copy and what is an instruction
 

@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <base href="{{base}}">
+    <!-- opened from disk: addresses start at this file instead -->
+    <script>if (location.protocol === "file:") document.querySelector("base").remove();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Unframe example</title>
     <meta name="description" content="A small shop that uses every Unframe piece.">

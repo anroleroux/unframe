@@ -11,10 +11,11 @@
      <span class="figure-number" data-fid="x">figure</span>
                        becomes a link reading "figure 1"
 
-     <button class="changes-toggle" aria-expanded="false" aria-controls="changes">2026-07-01</button>
-     <ol class="changes" id="changes" hidden>…</ol>
+     <button class="changes-toggle" aria-expanded="false" aria-controls="change-list">2026-07-01</button>
+     <ol class="changes" id="change-list" hidden>…</ol>
+     <button id="scroll-top" class="button" hidden>↑</button>
 
-   Works on each layer by itself. Needs: theme.js loaded first.
+   Needs: nothing.
    ============================================================ */
 
 (function () {
@@ -33,10 +34,9 @@
     el.insertBefore(span, el.firstChild);
   }
 
-  ['alm', 'cos'].forEach(function (layer) {
-    var root = document.getElementById(layer + '-layer'), article = root.querySelector('article');
-    if (!article) return;
-    var list = root.querySelector('.toc ul'), refs = {}, counts = {}, chapter = '';
+  var article = document.querySelector('article');
+  if (article) {
+    var list = document.querySelector('.toc ul'), refs = {}, counts = {}, chapter = '';
     if (list) list.textContent = '';
 
     article.querySelectorAll('h2, h3, .ref').forEach(function (el) {
@@ -50,7 +50,7 @@
           if (level === 1) chapter = n; else if (chapter) n = chapter + '.' + n;
           number(el, level === 1 ? n + '.' : n);
         }
-        el.id = layer + '-' + (el.dataset.ref || text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+        el.id = (el.dataset.ref || text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
         if (list) {
           var li = document.createElement('li'), a = document.createElement('a');
           if (level === 2) li.className = 'sub';
@@ -64,7 +64,7 @@
         counts[kind] = (counts[kind] || 0) + 1;
         n = shown(counts[kind], el);
         number(el.querySelector('figcaption, h4, p') || el, (el.dataset.label || kind.charAt(0).toUpperCase() + kind.slice(1)) + ' ' + n + '.');
-        if (el.dataset.ref) el.id = layer + '-' + el.dataset.ref;
+        if (el.dataset.ref) el.id = el.dataset.ref;
       }
       if (el.dataset.ref) refs[el.dataset.ref] = n;
     });
@@ -73,22 +73,19 @@
       var key = el.dataset.fid;
       if (!(key in refs)) return;
       var a = document.createElement('a');
-      a.href = '#' + layer + '-' + key;
+      a.href = '#' + key;
       a.textContent = (el.textContent.trim() + ' ' + refs[key]).trim();
       el.textContent = '';
       el.appendChild(a);
     });
-  });
+  }
 
-  /* "updated": both layers' lists open and close together */
-  var toggles = document.querySelectorAll('.changes-toggle');
-  toggles.forEach(function (button) {
+  /* "updated" opens and closes the list of changes */
+  document.querySelectorAll('.changes-toggle').forEach(function (button) {
     button.addEventListener('click', function () {
       var open = button.getAttribute('aria-expanded') !== 'true';
-      toggles.forEach(function (b) {
-        b.setAttribute('aria-expanded', String(open));
-        document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
-      });
+      button.setAttribute('aria-expanded', String(open));
+      document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
     });
   });
 

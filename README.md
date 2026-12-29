@@ -23,6 +23,17 @@ That copies everything in, including the skill, and builds straight away. Delete
 what the app doesn't need. For an app that exists already, copy single files: the
 comment at the top of each says what it needs.
 
+## Local or online
+
+The same source builds both ways:
+
+| | Runs | Data |
+| --- | --- | --- |
+| `make dev` | in the browser alone; open `ui/dist/index.html` | in that browser, with demo data (`DEMO=no` leaves it out) |
+| `make stg`, `make prd` | on the web, staging and production | in Supabase |
+
+Start local, and go online when the data has to be shared or kept.
+
 ## What is here
 
 | Folder | |
@@ -32,7 +43,7 @@ comment at the top of each says what it needs.
 | `js/` | the core |
 | `comps/` | components, each a `.js` with its `.css` |
 | `styles/` | `app.css`: the tokens and shared styles of an app |
-| `site/` | scripts and styles of a static site with a day and a night theme |
+| `site/` | scripts and a plain stylesheet for a static site |
 | `supabase/` | tables, and edge functions |
 | `workflows/` | deploying to GitHub Pages, from one repository or two |
 | `analytics/` | a Grafana dashboard of page visits |
@@ -74,9 +85,9 @@ comment at the top of each says what it needs.
 
 ### `site/`
 
-`theme.js` (day and night by the sun), `article.js` (contents, numbering,
+`article.js` (contents, numbering,
 references, list of changes), `forms.js`, `reactions.js` (applause and weekly
-visits), `root.css`, `almanac.css`, `cosmos.css`.
+visits), and `site.css`, which is plain on purpose: every site gets its own look.
 
 ### `supabase/`
 
