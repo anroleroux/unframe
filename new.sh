@@ -1,13 +1,13 @@
 #!/bin/sh
 # Start a new repository from a starter, with every piece copied in, so it
-# depends on nothing here.   new.sh app|shop|site DIR
+# depends on nothing here.   new.sh app|shop|catalogue|site DIR
 # Delete what you don't use afterwards: a component is its .js and .css,
 # its two tokens in ui/layout.*, and its lines in make/web.map.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 kind=${1:-}; dir=${2:-}
-case "$kind" in app|shop|site) ;; *) echo "usage: new.sh app|shop|site DIR" >&2; exit 2 ;; esac
-[ -n "$dir" ] || { echo "usage: new.sh app|shop|site DIR" >&2; exit 2; }
+case "$kind" in app|shop|catalogue|site) ;; *) echo "usage: new.sh app|shop|catalogue|site DIR" >&2; exit 2 ;; esac
+[ -n "$dir" ] || { echo "usage: new.sh app|shop|catalogue|site DIR" >&2; exit 2; }
 mkdir -p "$dir"
 for f in "$dir"/* ; do
   [ -e "$f" ] || continue
@@ -16,6 +16,7 @@ done
 
 cp -r "$here/starters/$kind/." "$dir/"
 cp "$here/make/tpl.mk" "$here/make/serve.py" "$dir/make/"
+[ "$kind" != catalogue ] || cp "$here/make/pages.js" "$dir/make/"
 mkdir -p "$dir/ui/js" "$dir/.claude/skills" "$dir/.github/workflows"
 if [ "$kind" != site ]; then
   mkdir -p "$dir/ui/comps" "$dir/ui/styles"

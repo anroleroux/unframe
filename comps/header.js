@@ -11,7 +11,8 @@
 
 function headerTemplate(state) {
     var links = state.links.map(function (l) {
-        var here = l[0] === state.path || (l[0] && state.path.indexOf(l[0] + "/") === 0);
+        var at = l[0].replace(/\/$/, "");
+        var here = at === state.path || (at && state.path.indexOf(at + "/") === 0);
         return '<a class="nav__link' + (here ? ' is-here' : '') + '"' + (here ? ' aria-current="page"' : '') + ' ' +
                    linkAttrs(l[0]) + '>' + esc(l[1]) + '</a>';
     }).join("");
@@ -31,5 +32,5 @@ var ICON_SEARCH = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="cur
 var ICON_CART = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2"></path><circle cx="9" cy="20" r="1.4"></circle><circle cx="18" cy="20" r="1.4"></circle></svg>';
 
 var header = mount(document.getElementById("header"),
-    { brand: document.title, links: [], path: "", search: false, cart: false, count: 0, account: false, email: "" },
+    { brand: SITE_TITLE, links: [], path: "", search: false, cart: false, count: 0, account: false, email: "" },
     headerTemplate);

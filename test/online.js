@@ -113,6 +113,46 @@ const buyer = { token: TOKEN, name: "Jo O'Neil", email: 'jo@example.com', addres
   let last; for (let i = 0; i < 6; i++) last = await post('enquiry', { token: TOKEN, name: 'Jo', email: 'jo@example.com', message: 'Hi' });
   ok('too many are slowed', last.status === 429);
   ok('a stranger is told no by CORS', !(await fetch(backend + '/functions/v1/visits', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' })).headers.get('access-control-allow-origin'));
+
+  // makers and works: who may read them, their addresses, and rebuilding
+  const calls = () => sql('SELECT COUNT(*) FROM net.calls');
+  const anon = async (q) => (await fetch(backend + '/rest/v1/' + q)).json();
+  const slugOf = (id, t = 'works') => sql(`SELECT slug FROM ${t} WHERE id = ${id}`);
+  r = await asAdmin({ action: 'save', model: 'makers', row: { name: 'Zoë & Søn', published: true } });
+  const m1 = r.body.row && r.body.row.id;
+  ok('a maker gets a slug from its name, as in the browser', r.status === 200 && r.body.row.slug === 'zoe-s-n', r);
+  ok('without its settings no rebuild is asked for, and the save stands', calls() === '0');
+  sql("INSERT INTO vault.decrypted_secrets VALUES ('rebuild_url_0', 'https://api.github.com/x'), ('rebuild_token', 't')");
+  const m2 = (await asAdmin({ action: 'save', model: 'makers', row: { name: 'Draft', published: false } })).body.row.id;
+  ok('a change asks for a rebuild', calls() === '1' && sql("SELECT url || (body ->> 'ref') || (headers ->> 'Authorization') FROM net.calls") === 'https://api.github.com/xmainBearer t');
+  const add = async (row) => (await asAdmin({ action: 'save', model: 'works', row: { maker_id: m1, published: true, ...row } })).body.row;
+  const w1 = await add({ name: 'Blue morning', price: 10 }), w2 = await add({ name: 'Blue Morning!' }), w3 = await add({ name: 'Blue morning', maker_id: m2 }), w4 = await add({ name: 'Draft', published: false });
+  ok('slugs are unique within a maker', w1.slug === 'blue-morning' && w2.slug === 'blue-morning-2' && w3.slug === 'blue-morning', [w1, w2, w3]);
+  ok('drafts, and the works of one, cannot be read', JSON.stringify((await anon('works?select=id&order=id')).map((w) => w.id)) === JSON.stringify([w1.id, w2.id]) && (await anon('makers?select=id')).length === 1);
+  let before = Number(calls());
+  sql(`UPDATE works SET position = position + 1 WHERE env = 0`);
+  ok('many rows at once ask once', Number(calls()) === before + 1);
+  sql(`UPDATE works SET position = position WHERE env = 0`);
+  ok('a save that changes nothing leaves the date alone', sql(`SELECT COUNT(DISTINCT updated_at) FROM works`) === '1');
+  await asAdmin({ action: 'save', model: 'works', row: { id: w1.id, name: 'Evening' } });
+  ok('renamed, it keeps its slug', slugOf(w1.id) === 'blue-morning' && sql('SELECT COUNT(*) FROM old_addresses') === '0');
+  await asAdmin({ action: 'save', model: 'works', row: { id: w1.id, slug: 'The Evening' } });
+  ok('a changed slug is tidied, and the old one kept', slugOf(w1.id) === 'the-evening' && (await anon('old_addresses?select=slug,work_id'))[0].slug === 'blue-morning');
+  ok('a new work does not take an address that leads elsewhere', (await add({ name: 'Blue morning' })).slug === 'blue-morning-3');
+  await asAdmin({ action: 'save', model: 'works', row: { id: w1.id, slug: 'blue-morning' } });
+  ok('back at its first slug, only the other leads on', sql('SELECT slug FROM old_addresses') === 'the-evening', sql('SELECT slug FROM old_addresses'));
+  await asAdmin({ action: 'save', model: 'works', row: { id: w1.id, maker_id: m2 } });
+  ok('moved to another maker, it finds a free slug and leaves its address', slugOf(w1.id) === 'blue-morning-2' && sql(`SELECT maker_id FROM old_addresses WHERE slug = 'blue-morning'`) === String(m1));
+  await asAdmin({ action: 'save', model: 'makers', row: { id: m1, slug: 'zoe' } });
+  ok("a maker's old slug is kept; a draft's old addresses are not shown", JSON.stringify(await anon('old_addresses?select=slug,work_id')) === JSON.stringify([{ slug: 'zoe-s-n', work_id: null }]), await anon('old_addresses?select=slug,work_id'));
+  r = await asAdmin({ action: 'remove', model: 'makers', id: m1 });
+  ok('a maker with works is not deleted', r.status === 400 && slugOf(m1, 'makers') === 'zoe', r);
+  before = Number(calls());
+  await asAdmin({ action: 'remove', model: 'works', id: w1.id });
+  ok('a deletion asks too, and takes its old addresses along', Number(calls()) === before + 1 && sql(`SELECT COUNT(*) FROM old_addresses WHERE work_id = ${w1.id}`) === '0');
+  sql('ALTER TABLE net.calls RENAME TO broken');
+  ok('a save outlives a failing call', (await asAdmin({ action: 'save', model: 'works', row: { id: w2.id, name: 'Still' } })).status === 200 && sql(`SELECT name FROM works WHERE id = ${w2.id}`) === 'Still');
+
   for (const t of ['orders', 'order_items', 'enquiries', 'subscribers', 'sessions', 'page_views', 'admins', 'rate_limits', 'reactions', 'projects', 'tasks']) {
     const rows = await (await fetch(backend + '/rest/v1/' + t)).json();
     ok('the public key reads nothing from ' + t, Array.isArray(rows) && rows.length === 0, rows);

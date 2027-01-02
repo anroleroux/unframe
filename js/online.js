@@ -53,21 +53,30 @@ function callFunction(name, body, accessToken) {
 
 /* Refresh the local cache of public models straight from PostgREST:
      loadPublic({ products: "id,name,price", categories: "id,name" })
-   Only this build's rows. Components keep reading loadLocal(); if the
+   Only this build's rows, a thousand at a time, which is the most Supabase
+   gives at once. Resolves with true, or false when it failed. Components keep reading loadLocal(); if the
    fetch fails, the last copy stands. Only for tables that are public on
    purpose (supabase/README.md). */
 function loadPublic(models) {
     return Promise.all(Object.keys(models).map(function (model) {
-        return fetch(SUPABASE_URL + "/rest/v1/" + model + "?select=" + models[model] + "&env=eq." + DB_ENV + "&order=id",
-            { headers: { "apikey": SUPABASE_KEY } })
-            .then(function (res) {
-                if (!res.ok) throw new Error(model + " " + res.status);
-                return res.json();
-            })
-            .then(function (rows) { return [model, rows]; });
+        var all = [];
+        function more() {
+            return fetch(SUPABASE_URL + "/rest/v1/" + model + "?select=" + models[model] + "&env=eq." + DB_ENV +
+                         "&order=id&limit=1000&offset=" + all.length, { headers: { "apikey": SUPABASE_KEY } })
+                .then(function (res) {
+                    if (!res.ok) throw new Error(model + " " + res.status);
+                    return res.json();
+                })
+                .then(function (rows) {
+                    all = all.concat(rows);
+                    return rows.length < 1000 ? [model, all] : more();
+                });
+        }
+        return more();
     })).then(function (all) {
         all.forEach(function (pair) { saveLocal(pair[0], pair[1]); });      // all or none
-    }).catch(function () { /* offline or down → keep the cached copy */ });
+        return true;
+    }).catch(function () { return false; /* offline or down → keep the cached copy */ });
 }
 
 /* One page view per load. Never blocks or affects the page. */

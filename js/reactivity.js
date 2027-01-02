@@ -29,6 +29,8 @@
    An element with `data-keep` keeps its children whatever the template
    says: the place for something long-lived that isn't a template, like a
    WebGL canvas or a map.
+   A root with `data-built` holds content written by the build; its mount
+   leaves it alone until the router takes the attribute away.
 
    Needs: nothing.  Gives: reactive, mount, rerender, esc.
    ============================================================ */
@@ -70,7 +72,7 @@ function mount(root, state, templateFn) {
 
     var last = null;
     function render() {
-        if (!root) return;
+        if (!root || root.hasAttribute("data-built")) return;
         var html = templateFn(data);
         if (html === last) return;      // nothing changed on screen
         last = html;

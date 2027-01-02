@@ -6,6 +6,10 @@ name: Deploy to GitHub Pages
 # the production repo. In both, the variables SUPABASE_URL and
 # SUPABASE_PUBLISHABLE_KEY.
 #
+# A site built from its data runs this again when that changes: see
+# supabase/db/009_rebuild.sql. Dispatched on staging's main it also promotes,
+# which changes nothing when production is at that commit already.
+#
 # One workflow, committed identically to both repos. It branches on
 # github.repository so the same file behaves correctly in each:
 #

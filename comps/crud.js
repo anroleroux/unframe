@@ -123,7 +123,7 @@ function addCrud(event, name) {
     m.options.fields.forEach(function (f) {
         var v = values[f.key];
         row[f.key] = f.type === "number" ? parseFloat(v) || 0
-                   : f.type === "select" && /^\d+$/.test(v) ? Number(v) : v;
+                   : f.type === "select" ? pickedValue(v) : v;
     });
     if (m.options.before) m.options.before(row, m.list);
     m.busy = true;

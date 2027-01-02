@@ -156,6 +156,57 @@ function ok(name, pass, got) {
     await page.goto(at + '/shop/');
   }
 
+  // the catalogue: one page to use, a file for each address
+  const cat = at + '/catalogue/';
+  await page.setViewportSize({ width: 1200, height: 850 });
+  await page.goto(cat);
+  await shot('catalogue');
+  await page.evaluate(() => { window.sameLoad = true; });
+  await page.click('.nav >> text=Makers'); await page.click('#makers >> text=Ada Marsh');
+  ok('a maker opens in place, with its own address and title', path() === '/catalogue/makers/ada-marsh/' && await page.title() === 'Ada Marsh | Example catalogue' && await page.evaluate(() => window.sameLoad), [path(), await page.title()]);
+  await shot('catalogue-maker');
+  await page.click('#maker .work-card >> text=Tall jug');
+  ok('a work opens over its maker', path() === '/catalogue/makers/ada-marsh/tall-jug/' && await page.isVisible('.work-over') && await page.isVisible('#maker h1'));
+  ok('its head follows', await page.evaluate(() => document.querySelectorAll('link[rel=canonical]').length === 1 && document.querySelector('link[rel=canonical]').href.endsWith('/makers/ada-marsh/tall-jug/') &&
+    JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).offers.availability === 'https://schema.org/SoldOut'));
+  await shot('catalogue-over');
+  const headNow = () => page.evaluate(() => [document.title].concat([...document.querySelectorAll('[data-head]')].map((e) => e.outerHTML)).join('\n'));
+  const stepped = await headNow();
+  await page.reload();
+  ok('opened directly it is a page, with the same head', !(await page.isVisible('.work-over')) && await text('#work h1') === 'Tall jug' && await headNow() === stepped, [stepped, await headNow()]);
+  ok('a sold work leads to what is left', /Sold/.test(await text('#work .work__price')) && /Available by Ada Marsh[^]*River bowl/.test(await text('#work')) && !(await page.isVisible('#work >> text=Ask about')));
+  await shot('catalogue-work');
+  await page.goBack(); await page.waitForSelector('#maker h1');
+  await page.click('#maker .work-card >> text=River bowl'); await page.keyboard.press('Escape');
+  await page.waitForSelector('.work-over', { state: 'detached' });
+  ok('Escape goes back to the maker', path() === '/catalogue/makers/ada-marsh/' && !(await page.evaluate(() => document.body.classList.contains('is-locked'))));
+  await page.goBack(); await page.waitForSelector('.work-over');
+  await page.goBack(); await page.waitForSelector('.work-over', { state: 'detached' });
+  ok('Back steps through them', path() === '/catalogue/makers/ada-marsh/' && await page.isVisible('#maker h1'));
+  await page.goto(cat + 'makers/ada/tall-jug/'); await page.waitForURL('**/makers/ada-marsh/tall-jug/');
+  ok('an old address leads on', await text('#work h1') === 'Tall jug');
+  for (const p of ['makers/nobody/', 'makers/ada-marsh/nothing/', 'makers/cleo-draft/', 'makers/ben-okoro/unfinished-chair/']) {
+    const r = await page.goto(cat + p); await page.waitForSelector('text=There is no page here');
+    ok('404 for ' + p, r.status() === 404);
+  }
+  await page.goto(cat + 'manage/');            // signed in since the shop: the same origin
+  await page.click('.tabs >> text=Works'); await page.click('#editWorks .row >> nth=5');
+  await page.click('[aria-label="Edit Name"]'); await page.fill('.editable--open input', 'Finished chair'); await page.keyboard.press('Enter'); await page.waitForSelector('.editable--open', { state: 'detached' });
+  await page.click('[aria-label="Edit Published"]'); await page.selectOption('.editable--open select', 'true'); await page.click('.editable--open >> text=Save'); await page.waitForSelector('.editable--open', { state: 'detached' });
+  ok('renamed, a work keeps its slug; published is a boolean', await page.evaluate(() => byId('works', 6).slug === 'unfinished-chair' && byId('works', 6).published === true), await page.evaluate(() => byId('works', 6)));
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const p of ['', 'makers/', 'makers/ada-marsh/', 'makers/ada-marsh/river-bowl/', 'manage/works/']) {
+    await page.goto(cat + p); await page.waitForSelector('.nav');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    ok('no sideways scroll on a phone: /catalogue/' + p, over <= 0, over);
+  }
+  await page.goto(cat + 'makers/ada-marsh/river-bowl/'); await shot('catalogue-phone');
+  if (process.env.SHOP_FILE) {
+    await page.goto('file://' + process.env.SHOP_FILE.replace('/shop/', '/catalogue/'));
+    await page.click('#home .work-card__link >> nth=0');
+    ok('a catalogue runs from a file', /#\/makers\//.test(page.url()) && await page.isVisible('#work h1'), page.url());
+  }
+
   // the site
   await page.setViewportSize({ width: 1200, height: 850 });
   await page.goto(at + '/site/');

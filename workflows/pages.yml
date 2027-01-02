@@ -8,6 +8,9 @@ name: Deploy to GitHub Pages
 #   env:
 #     SUPABASE_URL: ${{ vars.SUPABASE_URL }}
 #     SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+# A catalogue's online build also needs DOMAIN=… or SITE_URL=…, and runs again
+# when its data changes: see supabase/db/009_rebuild.sql, which starts this
+# workflow on main.
 # For staging and production in two repositories, use Unframe's
 # workflows/pages-two-repos.yml instead.
 #
