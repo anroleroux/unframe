@@ -12,7 +12,10 @@
           downloadJson, readJsonFile.
    ============================================================ */
 
+var unsaved = {};       // what storage would not take, for as long as the page is open
+
 function loadLocal(model) {
+    if (unsaved[model]) return JSON.parse(unsaved[model]);
     try {
         return JSON.parse(localStorage.getItem(model)) || [];
     } catch (e) {
@@ -21,9 +24,11 @@ function loadLocal(model) {
 }
 
 function saveLocal(model, rows) {
+    var text = JSON.stringify(rows);
     try {
-        localStorage.setItem(model, JSON.stringify(rows));
-    } catch (e) { /* storage blocked or full → the page still works, nothing persists */ }
+        localStorage.setItem(model, text);
+        delete unsaved[model];
+    } catch (e) { unsaved[model] = text; /* storage blocked or full → the page still works, nothing persists */ }
 }
 
 function nextLocalId(model) {

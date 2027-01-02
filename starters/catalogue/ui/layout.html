@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <base href="{{base}}">
+    <!-- opened from disk: addresses start at this file instead -->
+    <script>if (location.protocol === "file:") document.querySelector("base").remove();</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- the site's name, also on pages with a title of their own -->
+    <meta property="og:site_name" content="Example catalogue">
+    <!-- head-start --><title>Example catalogue</title><!-- head-end -->
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="app.css">
+</head>
+<body>
+    <header id="header"></header>
+
+    <!-- each view empty: make/pages.js fills in the one a page shows -->
+    <main class="main">
+        <div id="home"></div>
+        <div id="makers"></div>
+        <div id="maker"></div>
+        <div id="work"></div>
+        <div id="signin"></div>
+        <div id="manage"></div>
+        <div id="editMakers"></div>
+        <div id="editWorks"></div>
+        <div id="missing"></div>
+    </main>
+
+    <footer class="footer">
+        <button class="btn btn--ghost" type="button" onclick="openEnquiry()">Send a message</button>
+    </footer>
+
+    <div id="dialog"></div>
+    <div id="toast"></div>
+
+    <!-- static, so typing never meets a re-render (comps/search.js) -->
+    <div class="search" id="search" hidden onclick="closeSearch()">
+        <div class="search__panel" role="dialog" aria-label="Search" onclick="event.stopPropagation()">
+            <input class="input" id="search-input" placeholder="Search" aria-label="Search" autocomplete="off"
+                   oninput="search.query = this.value" onkeydown="searchKey(event)">
+            <div id="search-results"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -5,8 +5,8 @@
 | Back end | none: online blocks deleted | real | real |
 | `env` on rows | writes none | 0 | 1 |
 | Demo data | yes | no | no |
-| Search engines | site: kept out | kept out | let in |
-| Sitemap (site) | no | no | yes |
+| Search engines | site, catalogue: kept out | kept out | let in |
+| Sitemap (site, catalogue) | no | no | yes |
 
 `dev` is the preview, and the only build until there is a back end (a site
 without one uses `make prd ONLINE=no`). Once there is one, staging runs `stg`:
@@ -16,7 +16,8 @@ production.
 - `BASE=/my-app/` is the path an app is served under. It is written into
   `<base href>`, so images and links are written relative: `img/a.svg`.
 - GitHub Pages has no routing. The app is also published as `404.html`, which
-  loads for any path without a file, and the router reads the address.
+  loads for any path without a file, and the router reads the address. Search
+  engines see a 404 there: what they should find needs a file (`pages.md`).
 - `make serve` behaves the same way locally.
 
 ## One repository
@@ -54,5 +55,6 @@ workflow file in both (Unframe's `workflows/pages-two-repos.yml`):
 
 Production lets them in with `robots.txt`. Staging is kept out by `noindex` on
 every page as well as `robots.txt`, and by canonical links that name production.
-Each page has its own title, description and canonical link. Don't put `noindex`
+Each page has its own title, description and canonical link. In a catalogue these
+come from the data, and staging's canonical links name staging. Don't put `noindex`
 in a source page unless production should leave it out too.

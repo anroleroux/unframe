@@ -1,6 +1,6 @@
 ---
 name: unframe
-description: Build or extend a small web app or static site the Unframe way - plain HTML, CSS and JavaScript with no framework and no npm, composed by make and awk, with one source that builds both offline (localStorage) and online (Supabase). Use when starting a new app, shop or site, adding a component, page, model or edge function, taking payments, adding sign-in, or deploying to GitHub Pages in a repository built this way.
+description: Build or extend a small web app or static site the Unframe way - plain HTML, CSS and JavaScript with no framework and no npm, composed by make and awk, with one source that builds both offline (localStorage) and online (Supabase), and with a pre-rendered page for every address when search engines matter. Use when starting a new app, shop, catalogue or site, making a single-page app SEO friendly, adding a component, page, model or edge function, taking payments, adding sign-in, or deploying to GitHub Pages in a repository built this way.
 ---
 
 # Unframe
@@ -16,7 +16,9 @@ something new, and look in Unframe (`anroleroux/unframe`) for what the app lacks
 
 Read `references/backend.md` before touching the database, edge functions,
 payments or sign-in, and `references/deploy.md` before touching builds, domains,
-workflows or search-engine settings.
+workflows or search-engine settings. Read `references/pages.md` when an app's
+content should be found by search engines: it stays one page to use, and every
+address also becomes a file.
 
 ## Start something new
 
@@ -24,9 +26,11 @@ workflows or search-engine settings.
    - **App**: state changes on screen (a tool, a dashboard). One page, reactive
      components.
    - **Shop**: an app with a catalogue, cart, checkout, orders and payments.
+   - **Catalogue**: things people search for, each with a page of its own, that
+     still feels like one app. An app or shop can be given such pages too.
    - **Site**: mostly words (a portfolio, articles). Hand-written pages sharing
      one stylesheet and script.
-2. From the Unframe repository: `./new.sh app DIR`, or `shop`, or `site`. The
+2. From the Unframe repository: `./new.sh app DIR`, or `shop`, `catalogue` or `site`. The
    result builds at once: `make dev`, then `make serve`.
 3. **Ask for the models. Never invent them.** The models in the starters are only
    an example. Draft them in the README, and have them confirmed, before building
@@ -36,7 +40,7 @@ workflows or search-engine settings.
    `ui/layout.js` and `ui/layout.css`, its element in `ui/layout.html`, and its
    lines in `make/web.map`.
 5. Ask what it should look like, and set that in the tokens at the top of
-   `ui/styles/app.css` (app, shop) or `ui/site.css` (site). The starters are plain so
+   `ui/styles/app.css` (app, shop, catalogue) or `ui/site.css` (site). The starters are plain so
    that no two projects look alike.
 
 ## Add a component
@@ -138,7 +142,7 @@ markers through components.
 ## House rules
 
 - No framework, bundler or npm package in what ships. `make`, `awk` and `sed`
-  only. A large library that is truly needed (three.js) is pinned and loaded when
+  only, and plain `node` where pages are written ahead (`make/pages.js`). A large library that is truly needed (three.js) is pinned and loaded when
   first used.
 - Edit `ui/`, never `ui/dist/`, which is generated and not committed.
 - The Makefile holds only the targets the app needs, and they are always called

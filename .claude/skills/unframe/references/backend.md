@@ -60,7 +60,8 @@ if (slow) return slow;
 1. Run `db/*.sql` in order in the SQL editor. Add yourself to `admins`.
 2. Put the site's addresses in `ORIGINS` in `_shared/common.ts`.
 3. Secrets: `supabase secrets set IP_HASH_SALT=$(openssl rand -hex 32)`, plus
-   those named at the top of `email.ts`, `paystack.ts` or `payfast.ts`.
+   those named at the top of `email.ts`, `paystack.ts` or `payfast.ts`. A site
+   built from its data also needs those at the top of `009_rebuild.sql`.
 4. `supabase functions deploy --project-ref REF`
 5. Authentication → URL Configuration: the Site URL, and every address under
    Redirect URLs, or emailed links go astray.

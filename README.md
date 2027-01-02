@@ -15,7 +15,7 @@ ask for what you want: "Use Unframe to build …". The instructions are in
 **By hand:**
 
 ```sh
-./new.sh app ../my-app      # or shop, or site
+./new.sh app ../my-app      # or shop, catalogue, or site
 cd ../my-app && make dev && make serve
 ```
 
@@ -23,6 +23,7 @@ cd ../my-app && make dev && make serve
 | --- | --- |
 | `app` | a tool: projects and tasks as example models, and a page of components |
 | `shop` | a catalogue, search, cart, checkout and orders, and a page to manage it |
+| `catalogue` | makers and their works: used as one page, with a real page for each in search engines |
 | `site` | a few pages, with an article and a contact form |
 
 That copies in the starter, the pieces it uses and the skill, and builds straight
@@ -51,7 +52,7 @@ Start local, and go online when the data has to be shared or kept.
 | Folder | |
 | --- | --- |
 | `.claude/skills/` | the instructions: `unframe`, `copy-sync`, `hoist-css` |
-| `starters/` | a small working `app`, `shop` and `site` that use the pieces |
+| `starters/` | a small working `app`, `shop`, `catalogue` and `site` that use the pieces |
 | `js/` | the core |
 | `comps/` | components, each a `.js` with its `.css` |
 | `styles/` | `app.css`: the tokens and shared styles of an app |
@@ -59,7 +60,7 @@ Start local, and go online when the data has to be shared or kept.
 | `supabase/` | tables, and edge functions |
 | `workflows/` | deploying to GitHub Pages, from one repository or two |
 | `analytics/` | a Grafana dashboard of page visits |
-| `make/` | `tpl.mk`, which does the composing, and a local server |
+| `make/` | `tpl.mk`, which does the composing, a local server, and `pages.js`, which writes a file for every page of an app |
 
 ### `js/`
 
@@ -69,6 +70,7 @@ Start local, and go online when the data has to be shared or kept.
 | `store.js` | rows in localStorage, demo data, slugs, JSON files | |
 | `format.js` | money, dates, plurals | |
 | `router.js` | an address for every view, by path or by hash | reactivity |
+| `head.js` | each view's title, description, preview picture and schema.org data | reactivity, router |
 | `fields.js` | form fields, edit in place, "Sure?" on delete | reactivity (edit in place: api) |
 | `images.js` | shrink a photo in the browser, and upload it | (upload: online, auth) |
 | `online.js` | calling edge functions, reading public tables, counting visits | store |
@@ -85,6 +87,7 @@ Start local, and go online when the data has to be shared or kept.
 | `enquiry` | contact form, and newsletter sign-up |
 | `search` | search box; `/` opens it |
 | `shop` | product list by category, and the product page |
+| `catalogue` | makers and works, each with its page; a work opens over its maker |
 | `cart` | drawer, stock limits, free-shipping bar |
 | `checkout` | details, shipping, paying, the receipt |
 | `crud` | list, add, edit and delete for any model |
@@ -113,9 +116,13 @@ visits), and `site.css`, which is plain on purpose: every site gets its own look
 | `005_reactions.sql`, `react`, `visits` | reactions, visits per week |
 | `006_admins_and_images.sql`, `api`, `image` | who may change things, and pictures |
 | `007_tasks.sql` | the app starter's example models |
+| `008_makers_works.sql` | makers and works: drafts, lasting slugs, old addresses |
+| `009_rebuild.sql` | builds the site again when its data changes |
 | `_shared/` | what they share: CORS, limits, sessions, email, Paystack (and splitting a sale between sellers), PayFast |
 
-Setting up a project is in
+A one-page app whose pages search engines can read is explained in
+[`references/pages.md`](.claude/skills/unframe/references/pages.md). Setting up a
+project is in
 [`references/backend.md`](.claude/skills/unframe/references/backend.md), and
 builds, domains and staging in
 [`references/deploy.md`](.claude/skills/unframe/references/deploy.md).

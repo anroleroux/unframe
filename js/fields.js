@@ -4,7 +4,7 @@
    Needs: reactivity.js (esc). saveField also needs api.js.
    Gives: field, input, textarea, select, checkbox, honeypot, formValues,
           draftField, editableField (+ beginEdit, cancelEdit, saveField),
-          sure, stopClick.
+          pickedValue, sure, stopClick.
    Style: styles/app.css (.field, .input, .editable).
    ============================================================ */
 
@@ -95,6 +95,11 @@ function editableField(mountName, label, key, display, type, options) {
            '</form>';
 }
 
+/* A select gives text: back to the id, or the true or false, it stands for. */
+function pickedValue(v) {
+    return v === "true" ? true : v === "false" ? false : /^\d+$/.test(v) ? Number(v) : v;
+}
+
 function beginEdit(mountName, key) {
     var m = window[mountName];
     m._draft = m.selected[key];
@@ -108,7 +113,7 @@ function saveField(event, mountName, key, type) {
     event.preventDefault();
     var m = window[mountName], value = m._draft;
     if (type === "number") value = parseFloat(value) || 0;
-    if (type === "select" && /^\d+$/.test(value)) value = Number(value);
+    if (type === "select") value = pickedValue(value);
     var row = Object.assign({}, m.selected);
     row[key] = value;
     return api("save", { model: m.model, row: row }).then(function (res) {
